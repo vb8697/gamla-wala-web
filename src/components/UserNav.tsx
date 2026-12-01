@@ -114,12 +114,12 @@ export function UserNav() {
               <span>Saved Delivery Addresses</span>
             </Link>
             <Link
-              href="/cart"
+              href="/orders"
               onClick={() => setDropdownOpen(false)}
               className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-forest-900 hover:bg-cream-100 transition-colors"
             >
               <Package className="w-4 h-4 text-forest-700" />
-              <span>My Cart &amp; Confirmed Orders</span>
+              <span>My Orders &amp; Live Status</span>
             </Link>
             <Link
               href="/plant-care"

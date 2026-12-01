@@ -11,6 +11,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: [
           '/cart',
+          '/orders',
           '/profile',
           '/profile/*',
           '/auth/*',

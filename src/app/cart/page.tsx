@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/auth-context';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { formatPaise, PincodeInfo, UserAddress } from '@/types/database';
 import { SITE } from '@/config/site';
-import { checkPincodeMatrix, executeOrderTransaction } from '@/lib/api/botanical-api';
+import { checkPincodeMatrix, executeOrderTransaction, saveLocalOrderRecord } from '@/lib/api/botanical-api';
 import { fetchUserAddresses, saveUserAddress } from '@/features/profile/address-api';
 import {
   ShoppingBag,
@@ -18,7 +18,6 @@ import {
   CheckCircle,
   Truck,
   ShieldCheck,
-  CreditCard,
   Banknote,
   ArrowRight,
   Clock,
@@ -29,7 +28,7 @@ import {
   Sparkles,
   AlertCircle,
   Leaf,
-  UserCheck,
+  Package,
 } from 'lucide-react';
 
 export default function CartAndCheckoutPage() {
@@ -231,6 +230,40 @@ export default function CartAndCheckoutPage() {
         ).catch((e) => console.warn('Could not save address to profile:', e));
       }
 
+      if (profile) {
+        saveLocalOrderRecord(profile.id, {
+          id: result.orderId || `order_${Date.now()}`,
+          order_number: result.orderNumber,
+          status: 'confirmed',
+          payment_status: 'pending',
+          subtotal_paise: pricing.subtotalPaise,
+          discount_paise: pricing.discountPaise,
+          tax_paise: pricing.taxPaise,
+          shipping_paise: pricing.shippingPaise,
+          total_paise: result.totalPaise || pricing.totalPaise,
+          shipping_address: {
+            recipient_name: formData.recipient_name,
+            phone: formData.phone,
+            line1: formData.line1,
+            line2: formData.line2,
+            city: formData.city,
+            state: formData.state,
+            postal_code: formData.postal_code,
+          },
+          customer_note: formData.customer_note || null,
+          created_at: new Date().toISOString(),
+          order_items: items.map((it) => ({
+            id: it.id,
+            product_name: it.product.name,
+            variant_name: it.variant.variant_name,
+            quantity: it.quantity,
+            unit_price_paise: it.variant.price_paise,
+            line_total_paise: it.variant.price_paise * it.quantity,
+          })),
+          isLocalFallback: result.orderId?.startsWith('order_') ?? false,
+        });
+      }
+
       setOrderResult({
         orderNumber: result.orderNumber,
         orderId: result.orderId,
@@ -301,7 +334,7 @@ export default function CartAndCheckoutPage() {
               <span className="text-forest-900 font-semibold">GamlaWala local delivery</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-forest-800/10 font-bold text-sm text-forest-950">
-              <span>Total Paid (5% GST Incl.):</span>
+              <span>Payable at Doorstep (Cash):</span>
               <span className="font-heading">{formatPaise(orderResult.totalPaise || 0)}</span>
             </div>
           </div>
@@ -319,22 +352,23 @@ export default function CartAndCheckoutPage() {
             2. Packed in <strong>transit-safe breathable cardboard guards</strong> with moisture retention.
           </p>
           <p>
-            3. You will receive live WhatsApp updates with your tracking link and personalized plant care guide!
+            3. Pay cash at your doorstep when your plants arrive safely. Track live order status anytime in My Orders!
           </p>
         </div>
 
-        <div className="pt-4 flex items-center justify-center gap-4">
+        <div className="pt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <Link
-            href="/shop"
-            className="bg-forest-900 hover:bg-forest-800 text-cream-50 font-medium px-8 py-3.5 rounded-xl text-sm transition-colors shadow-md"
+            href="/orders"
+            className="bg-forest-900 hover:bg-forest-800 text-cream-50 font-medium px-7 py-3.5 rounded-xl text-sm transition-colors shadow-md inline-flex items-center gap-2"
           >
-            Continue shopping
+            <Package className="w-4 h-4 text-sage-300" />
+            <span>Track Order Status</span>
           </Link>
           <Link
-            href="/plant-care"
+            href="/shop"
             className="bg-cream-100 hover:bg-cream-200 text-forest-900 font-semibold px-6 py-3.5 rounded-xl text-sm transition-colors border border-forest-800/10"
           >
-            View Plant Care Guides
+            Continue shopping
           </Link>
         </div>
       </div>
@@ -354,12 +388,21 @@ export default function CartAndCheckoutPage() {
         <p className="text-sm text-forest-900/70 mb-6">
           Bring home fresh plants and handmade terracotta gamlas.
         </p>
-        <Link
-          href="/shop"
-          className="bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold px-6 py-3 rounded-xl text-sm transition-colors inline-block"
-        >
-          Browse the shop
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/shop"
+            className="bg-forest-900 hover:bg-forest-800 text-cream-50 font-semibold px-6 py-3 rounded-xl text-sm transition-colors inline-block"
+          >
+            Browse the shop
+          </Link>
+          <Link
+            href="/orders"
+            className="bg-white hover:bg-cream-100 text-forest-900 border border-forest-800/20 font-semibold px-6 py-3 rounded-xl text-sm transition-colors inline-flex items-center gap-2"
+          >
+            <Package className="w-4 h-4 text-forest-700" />
+            <span>Check My Order Status</span>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -771,43 +814,26 @@ export default function CartAndCheckoutPage() {
               />
             </div>
 
-            {/* Payment Method Selector */}
+            {/* Payment Method Selector - Cash / Pay at Doorstep Only */}
             <div className="pt-2">
               <label className="text-sm font-bold uppercase tracking-wider text-forest-800 block mb-2">
-                Payment Option
+                Payment Method
               </label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, paymentMethod: 'razorpay' })}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    formData.paymentMethod === 'razorpay'
-                      ? 'border-forest-900 bg-forest-900 text-cream-50 font-semibold'
-                      : 'border-forest-800/15 bg-white text-forest-900 hover:border-forest-700'
-                  }`}
-                >
-                  <CreditCard className="w-4 h-4 mb-1" />
-                  <div className="text-sm font-bold">Pay online (UPI, card)</div>
-                  <div className={`text-[10px] ${formData.paymentMethod === 'razorpay' ? 'text-sage-200' : 'text-forest-700'}`}>
-                    Pay now
+              <div className="p-3.5 sm:p-4 rounded-xl border border-forest-900 bg-forest-900 text-cream-50 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-forest-800 flex items-center justify-center text-sage-300 shrink-0">
+                    <Banknote className="w-5 h-5" />
                   </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, paymentMethod: 'cod' })}
-                  className={`p-3 rounded-xl border text-left transition-all ${
-                    formData.paymentMethod === 'cod'
-                      ? 'border-forest-900 bg-forest-900 text-cream-50 font-semibold'
-                      : 'border-forest-800/15 bg-white text-forest-900 hover:border-forest-700'
-                  }`}
-                >
-                  <Banknote className="w-4 h-4 mb-1" />
-                  <div className="text-sm font-bold">Cash on Delivery (COD)</div>
-                  <div className={`text-[10px] ${formData.paymentMethod === 'cod' ? 'text-sage-200' : 'text-forest-700'}`}>
-                    Pay when plants arrive
+                  <div>
+                    <div className="text-sm font-bold">Cash on Delivery (Pay at Doorstep)</div>
+                    <div className="text-xs text-sage-200">
+                      Pay cash at your doorstep only when your plants arrive fresh &amp; healthy.
+                    </div>
                   </div>
-                </button>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-sage-500 text-forest-950 px-2.5 py-1 rounded-full shrink-0">
+                  <Check className="w-3 h-3" /> Selected
+                </span>
               </div>
             </div>
           </form>

@@ -88,6 +88,7 @@ export function Footer() {
               <li><Link href="/shop?type=plants&category=outdoor-plants" className="hover:text-white transition-colors">Outdoor &amp; Balcony</Link></li>
               <li><Link href="/shop?type=plants&category=succulents" className="hover:text-white transition-colors">Succulents</Link></li>
               <li><Link href="/shop?type=pots" className="hover:text-white transition-colors">Pots &amp; Gamlas</Link></li>
+              <li><Link href="/shop?type=fertilizers" className="hover:text-white transition-colors">Fertilizers &amp; Soil</Link></li>
             </ul>
           </div>
 

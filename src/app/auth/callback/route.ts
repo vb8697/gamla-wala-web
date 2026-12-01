@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { redirectBackToAdmin } from "@/utils/supabase/admin-auth-return";
 
 function resolvePublicOrigin(request: NextRequest): string {
   const { origin } = new URL(request.url);
@@ -26,6 +27,11 @@ function sanitizeNextPath(rawNext: string | null): string {
 }
 
 export async function GET(request: NextRequest) {
+  const adminRedirect = redirectBackToAdmin(request);
+  if (adminRedirect) {
+    return adminRedirect;
+  }
+
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
   const oauthError = searchParams.get("error_description") || searchParams.get("error");

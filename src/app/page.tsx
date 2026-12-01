@@ -4,6 +4,7 @@ import { getProducts } from '@/features/products/get-products';
 import { ProductCard } from '@/components/ProductCard';
 import { Leaf, ShieldCheck, ArrowRight, Sun, Droplet, Sprout, MapPin, Truck, Wallet, PackageCheck } from 'lucide-react';
 import { SITE, PRIMARY_AREA } from '@/config/site';
+import { productTypeOf } from '@/config/catalog';
 import {
   IndoorPlantsIcon,
   OutdoorPlantsIcon,
@@ -15,7 +16,15 @@ export const revalidate = 30;
 
 export default async function HomePage() {
   const products = await getProducts();
-  const featuredPlants = products.filter((p) => p.is_featured);
+  const fertilizerProducts = products.filter(
+    (p) => productTypeOf(p.categories?.slug) === 'fertilizers'
+  );
+  const nonFertilizerProducts = products.filter(
+    (p) => productTypeOf(p.categories?.slug) !== 'fertilizers'
+  );
+  const bestSellers = (
+    nonFertilizerProducts.length > 0 ? nonFertilizerProducts : products
+  ).slice(0, 6);
 
   const categories = [
     {
@@ -47,7 +56,7 @@ export default async function HomePage() {
   const faqs = [
     { q: `Which areas of ${SITE.city} do you deliver plants & gamlas to?`, a: `GamlaWala delivers live indoor plants, outdoor plants, and terracotta gamlas across ${SITE.city}. Enter your PIN code on any product page to confirm.` },
     { q: 'How fast is plant & gamla delivery?', a: `${PRIMARY_AREA.deliveryLabel}. Orders placed before 4 PM are usually delivered the next morning.` },
-    { q: 'Can I pay cash on delivery?', a: 'Yes. You can pay by UPI, card or cash when your plant or gamla reaches you.' },
+    { q: 'Can I pay cash on delivery?', a: 'Yes! We offer Cash on Delivery (Pay at Doorstep) when your healthy plant or gamla reaches you.' },
     { q: 'What if my plant arrives damaged?', a: 'Send us a photo within 7 days and GamlaWala will replace it free of charge.' },
     { q: 'I am new to plants. What should I buy?', a: 'Start with a Snake Plant or Money Plant in a breathable terracotta gamla. They are hard to kill and need very little light.' },
   ];
@@ -71,7 +80,7 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: `Best Selling Plants & Gamlas in ${SITE.city}`,
-    itemListElement: products.slice(0, 6).map((p, index) => ({
+    itemListElement: bestSellers.map((p, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       url: `${baseUrl}/products/${p.slug}`,
@@ -80,7 +89,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="space-y-12 sm:space-y-20 md:space-y-28 pb-16 sm:pb-24">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
@@ -89,6 +98,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bestSellersListJsonLd) }}
       />
+      <div className="space-y-12 sm:space-y-20 md:space-y-28 pb-16 sm:pb-24">
       {/* Hero */}
       <section className="relative overflow-hidden bg-cream-100">
         <div className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-sage-200/50 blur-3xl pointer-events-none" />
@@ -104,7 +114,7 @@ export default async function HomePage() {
                 <em className="font-normal text-forest-700">delivered fresh.</em>
               </h1>
               <p className="text-sm sm:text-lg text-forest-900/70 max-w-md mx-auto lg:mx-0 leading-relaxed">
-                Hand-picked indoor plants and handmade terracotta gamlas from our {SITE.city} nursery, at your door within 24 hours.
+                Hand-picked indoor plants, organic fertilizers, and handmade terracotta gamlas from {SITE.name} {SITE.city}, delivered fresh within 24 hours.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
                 <Link href="/shop" className="btn-primary w-full sm:w-auto group">
@@ -152,7 +162,7 @@ export default async function HomePage() {
               Curated Collections
             </span>
             <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950">
-              Plants &amp; pots, sold separately
+              Plants, pots &amp; plant food
             </h2>
           </div>
           <Link
@@ -188,6 +198,32 @@ export default async function HomePage() {
             </Link>
           ))}
         </div>
+
+        {/* Fertilizers & Soil Banner */}
+        <Link
+          href="/shop?type=fertilizers"
+          className="mt-4 sm:mt-6 group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl sm:rounded-3xl bg-white border border-forest-900/10 p-4 sm:p-6 shadow-sm hover:shadow-xl hover:border-forest-700/30 transition-all"
+        >
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-sage-100 text-forest-800 flex items-center justify-center shrink-0">
+              <Sprout className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-terracotta-600 block">
+                100% Organic Plant Nutrition
+              </span>
+              <h3 className="font-heading font-bold text-base sm:text-xl text-forest-950 group-hover:text-forest-700 transition-colors">
+                Fertilizers, Vermicompost &amp; Potting Soil
+              </h3>
+              <p className="text-xs sm:text-sm text-forest-900/70">
+                Boost root growth &amp; blooms with vermicompost, neem cake, seaweed liquid &amp; aerated potting mixes.
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-forest-900 text-cream-50 px-4 py-2.5 rounded-full shrink-0 group-hover:bg-forest-800 transition-colors">
+            Shop Fertilizers <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </Link>
       </section>
 
       {/* Best Sellers Botanical Grid */}
@@ -210,11 +246,39 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
-          {products.slice(0, 6).map((product) => (
+          {bestSellers.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
+
+      {/* Organic Fertilizers & Soil Showcase */}
+      {fertilizerProducts.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-5 sm:mb-8 gap-3">
+            <div>
+              <span className="eyebrow block mb-1 sm:mb-2">
+                100% Organic Plant Nutrition
+              </span>
+              <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950">
+                Fertilizers &amp; Soil
+              </h2>
+            </div>
+            <Link
+              href="/shop?type=fertilizers"
+              className="text-xs font-bold text-forest-800 hover:text-forest-600 flex items-center gap-1 group whitespace-nowrap shrink-0"
+            >
+              View All <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-8">
+            {fertilizerProducts.slice(0, 6).map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* How it works */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -227,7 +291,7 @@ export default async function HomePage() {
             { icon: Sprout, title: 'Pick your plants', text: 'Browse the shop and add your favourites to the cart.' },
             { icon: PackageCheck, title: 'We pack it fresh', text: 'Each plant is checked and packed carefully at our nursery.' },
             { icon: Truck, title: `Delivered in ${SITE.city}`, text: PRIMARY_AREA.deliveryLabel + '. Free local delivery.' },
-            { icon: Wallet, title: 'Pay your way', text: 'UPI, card or cash on delivery.' },
+            { icon: Wallet, title: 'Pay at doorstep', text: 'Cash on delivery when your plants arrive.' },
           ].map((step, i) => (
             <div key={step.title} className="bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm p-4 sm:p-7 relative">
               <span className="absolute top-3 right-3.5 sm:top-4 sm:right-5 text-xl sm:text-3xl font-heading font-medium text-forest-800/10">{i + 1}</span>
@@ -320,6 +384,7 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

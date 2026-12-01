@@ -162,8 +162,8 @@ export function Header() {
     'Snake Plant Laurentii',
     'Peace Lily',
     'Monstera Deliciosa',
-    'Areca Palm',
     'Terracotta Gamla',
+    'Vermicompost',
   ];
 
   // Hover Mega Menu Handlers with Debounce
@@ -758,6 +758,17 @@ export function Header() {
               >
                 Succulents &amp; Cacti
               </Link>
+
+              {/* Fertilizers & Soil */}
+              <Link
+                href="/shop?type=fertilizers"
+                className="px-3 py-1.5 rounded-lg hover:bg-white hover:text-forest-950 transition-all flex items-center gap-1.5"
+              >
+                <span>Fertilizers &amp; Soil</span>
+                <span className="text-[9px] font-medium bg-sage-100 text-forest-800 px-1.5 py-0.2 rounded-full border border-sage-300">
+                  Organic
+                </span>
+              </Link>
             </div>
 
             {/* Right: Care Guides & Quick WhatsApp Expert */}
@@ -886,6 +897,24 @@ export function Header() {
                 <span className="text-[10px] font-bold text-terracotta-700 bg-terracotta-100 px-2 py-0.5 rounded-full">
                   Terracotta
                 </span>
+              </Link>
+              <Link
+                href="/shop?type=fertilizers"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+              >
+                <span>🌱 Fertilizers &amp; Soil Mix</span>
+                <span className="text-[10px] font-bold text-sage-800 bg-sage-100 px-2 py-0.5 rounded-full">
+                  Organic
+                </span>
+              </Link>
+              <Link
+                href="/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+              >
+                <span>📦 My Orders &amp; Live Status</span>
+                <ChevronRight className="w-4 h-4 text-forest-700/40" />
               </Link>
               <Link
                 href="/plant-care"

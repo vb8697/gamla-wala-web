@@ -8,6 +8,8 @@
   NEXT_PUBLIC_SUPABASE_URL = "https://bfxktbtobusflbvbiotb.supabase.co"
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_85D2M33SYckSQtlO--tEFQ_VSpxOjGO"
   NEXT_PUBLIC_SITE_URL = "https://gamlawala.co.in"
+  NEXT_PUBLIC_WHATSAPP_NUMBER = "919138173106"
+  NEXT_PUBLIC_PHONE_DISPLAY = "+91 91381 73106"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"

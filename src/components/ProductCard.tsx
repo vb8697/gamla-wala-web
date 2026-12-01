@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { Sun, Droplet, Check, ShoppingBag, ArrowUpRight, Heart } from 'lucide-react';
+import { Sun, Droplet, Check, ShoppingBag, ZoomIn, Heart } from 'lucide-react';
 import { Product, formatPaise } from '@/types/database';
 import { useCart } from '@/features/cart/cart-context';
 import { useWishlist } from '@/features/wishlist/wishlist-context';
+import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import { resolveProductImageUrl, DEFAULT_PLANT_IMAGE } from '@/lib/images';
 
 export function ProductCard({ product }: { product: Product }) {
@@ -15,6 +16,22 @@ export function ProductCard({ product }: { product: Product }) {
   const variants = product.product_variants || [];
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [added, setAdded] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const lightboxImages = useMemo(() => {
+    const imgs = (product.product_images || []).slice().sort((a, b) => {
+      if (a.is_primary && !b.is_primary) return -1;
+      if (!a.is_primary && b.is_primary) return 1;
+      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+    });
+    if (imgs.length === 0) {
+      return [{ url: DEFAULT_PLANT_IMAGE, alt: product.name }];
+    }
+    return imgs.map((img) => ({
+      url: resolveProductImageUrl(img.storage_path),
+      alt: img.alt_text || product.name,
+    }));
+  }, [product.product_images, product.name]);
 
   const activeVariant = variants[selectedVariantIndex] || {
     id: 'default',
@@ -54,6 +71,14 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <div className="group relative bg-white rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col">
+      <ImageLightboxModal
+        images={lightboxImages}
+        initialIndex={0}
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        title={product.name}
+      />
+
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="relative aspect-[4/5] overflow-hidden bg-cream-100 block">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,11 +102,6 @@ export function ProductCard({ product }: { product: Product }) {
             </span>
           )}
         </div>
-
-        {/* View Details Quick Arrow */}
-        <div className="hidden sm:flex absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur-md items-center justify-center text-forest-900 opacity-0 group-hover:opacity-100 transition-opacity shadow-md">
-          <ArrowUpRight className="w-4 h-4" />
-        </div>
       </Link>
       <button
         type="button"
@@ -91,6 +111,19 @@ export function ProductCard({ product }: { product: Product }) {
         className="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
       >
         <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${saved ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-800'}`} />
+      </button>
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setLightboxOpen(true);
+        }}
+        aria-label={`View ${product.name} photos`}
+        className="absolute top-11 right-2 sm:top-14 sm:right-3 z-10 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-white/90 backdrop-blur-md flex items-center justify-center shadow-sm hover:scale-110 transition-all sm:opacity-0 sm:group-hover:opacity-100 text-forest-800"
+        title="Quick view image"
+      >
+        <ZoomIn className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
       </button>
 
       {/* Product Details Content */}

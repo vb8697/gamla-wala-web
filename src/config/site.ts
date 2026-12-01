@@ -36,8 +36,8 @@ export const SITE = {
   state: PRIMARY_AREA.state,
   defaultPincode: PRIMARY_AREA.pincodes[0],
   // Set these in .env.local — placeholders below are NOT real numbers.
-  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919999999999', // country code + number, no "+"
-  phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || '+91 99999 99999',
+  whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919138173106', // country code + number, no "+"
+  phoneDisplay: process.env.NEXT_PUBLIC_PHONE_DISPLAY || '+91 91381 73106',
   address: process.env.NEXT_PUBLIC_STORE_ADDRESS || `Karnal, Haryana`,
   gstin: process.env.NEXT_PUBLIC_GSTIN || '',
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || '',

@@ -15,6 +15,7 @@ import { AddressCard } from '@/features/profile/AddressCard';
 import { AddressForm } from '@/features/profile/AddressForm';
 import { EditProfileForm } from '@/features/profile/EditProfileForm';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
+import { OrderHistoryList } from '@/components/OrderHistoryList';
 import { SITE, PRIMARY_AREA } from '@/config/site';
 import {
   User,
@@ -34,9 +35,11 @@ import {
 function ProfileContent() {
   const { profile, signInDemoUser, isLoading: authLoading } = useAuth();
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'addresses' ? 'addresses' : 'profile';
+  const tabParam = searchParams.get('tab');
+  const initialTab =
+    tabParam === 'addresses' ? 'addresses' : tabParam === 'orders' ? 'orders' : 'profile';
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'addresses'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'profile' | 'addresses' | 'orders'>(initialTab);
   const [addresses, setAddresses] = useState<UserAddress[]>([]);
   const [loadingAddresses, setLoadingAddresses] = useState(false);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -48,6 +51,8 @@ function ProfileContent() {
     const tab = searchParams.get('tab');
     if (tab === 'addresses') {
       setActiveTab('addresses');
+    } else if (tab === 'orders') {
+      setActiveTab('orders');
     } else if (tab === 'profile') {
       setActiveTab('profile');
     }
@@ -223,11 +228,11 @@ function ProfileContent() {
         {/* Quick Shortcut Buttons */}
         <div className="flex items-center gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-forest-800/10">
           <Link
-            href="/cart"
+            href="/orders"
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-forest-800/15 text-xs font-semibold text-forest-900 hover:bg-cream-100 transition-colors"
           >
             <Package className="w-4 h-4 text-forest-700" />
-            <span>My Orders &amp; Cart</span>
+            <span>My Orders &amp; Status</span>
           </Link>
           <Link
             href="/shop"
@@ -287,6 +292,22 @@ function ProfileContent() {
           <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full">
             {addresses.length}
           </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('orders');
+            setIsFormOpen(false);
+          }}
+          className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
+            activeTab === 'orders'
+              ? 'bg-forest-900 text-cream-50 shadow-sm'
+              : 'text-forest-900/70 hover:bg-cream-100'
+          }`}
+        >
+          <Package className="w-4 h-4" />
+          <span>My Orders &amp; Status</span>
         </button>
       </div>
 
@@ -376,6 +397,13 @@ function ProfileContent() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* TAB CONTENT: MY ORDERS & LIVE STATUS */}
+      {activeTab === 'orders' && profile && (
+        <div className="space-y-6">
+          <OrderHistoryList userId={profile.id} isDemo={profile.isDemo} />
         </div>
       )}
     </div>

@@ -37,11 +37,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categoryPaths = [
     '/shop?type=plants',
     '/shop?type=pots',
+    '/shop?type=fertilizers',
     '/shop?category=indoor-plants',
     '/shop?category=air-purifying',
     '/shop?category=outdoor-plants',
     '/shop?category=succulents',
     '/shop?category=pots-planters',
+    '/shop?category=seeds-gardening',
   ];
 
   const categoryEntries: MetadataRoute.Sitemap = categoryPaths.map((path) => ({

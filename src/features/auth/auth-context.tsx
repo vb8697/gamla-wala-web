@@ -147,6 +147,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+      if (typeof document !== 'undefined') {
+        document.cookie = 'gw_admin_auth_return=; path=/; max-age=0; SameSite=Lax';
+      }
       const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(redirectPath || '/cart')}`;
 
       const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({

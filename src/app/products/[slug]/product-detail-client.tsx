@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Product, formatPaise } from '@/types/database';
 import { useCart } from '@/features/cart/cart-context';
+import { useWishlist } from '@/features/wishlist/wishlist-context';
 import {
   Sun,
   Droplet,
@@ -13,20 +14,44 @@ import {
   ShoppingBag,
   Check,
   ChevronRight,
+  ChevronLeft,
   Sprout,
+  ZoomIn,
 } from 'lucide-react';
 
 import { PincodeChecker } from '@/components/PincodeChecker';
+import { ImageLightboxModal } from '@/components/ImageLightboxModal';
 import { SITE } from '@/config/site';
 import { productTypeOf } from '@/config/catalog';
 import { resolveProductImageUrl, DEFAULT_PLANT_IMAGE } from '@/lib/images';
 
 export function ProductDetailClient({ product, pairedPots = [] }: { product: Product; pairedPots?: Product[] }) {
   const { addItem } = useCart();
+  const { isInWishlist, toggleWishlist } = useWishlist();
+  const saved = isInWishlist(product.id);
   const variants = product.product_variants || [];
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+
+  const galleryImages = useMemo(() => {
+    const sorted = (product.product_images || []).slice().sort((a, b) => {
+      if (a.is_primary && !b.is_primary) return -1;
+      if (!a.is_primary && b.is_primary) return 1;
+      return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+    });
+    if (sorted.length === 0) {
+      return [{ url: DEFAULT_PLANT_IMAGE, alt: product.name }];
+    }
+    return sorted.map((img) => ({
+      url: resolveProductImageUrl(img.storage_path),
+      alt: img.alt_text || product.name,
+    }));
+  }, [product.product_images, product.name]);
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [brokenImages, setBrokenImages] = useState<Record<number, boolean>>({});
 
   const activeVariant = variants[selectedVariantIndex] || {
     id: 'default',
@@ -35,12 +60,13 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
     compare_at_price_paise: 39900,
   };
 
-  const primaryImg =
-    product.product_images?.find((img) => img.is_primary)?.storage_path ||
-    product.product_images?.[0]?.storage_path;
-  const [imageSrc, setImageSrc] = useState(resolveProductImageUrl(primaryImg));
+  const activeImageSrc = brokenImages[activeImageIndex]
+    ? DEFAULT_PLANT_IMAGE
+    : galleryImages[activeImageIndex]?.url || DEFAULT_PLANT_IMAGE;
 
   const isPlant = productTypeOf(product.categories?.slug) === 'plants';
+  const isFertilizer = productTypeOf(product.categories?.slug) === 'fertilizers';
+  const careMeta = (product.care_instructions || {}) as Record<string, any>;
 
   const handleAddToCart = () => {
     addItem(product, activeVariant, quantity);
@@ -50,6 +76,14 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-12 pb-28 lg:pb-12">
+      <ImageLightboxModal
+        images={galleryImages}
+        initialIndex={activeImageIndex}
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        title={product.name}
+      />
+
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-1.5 sm:gap-2 text-xs text-forest-800/60 mb-4 sm:mb-6 overflow-hidden whitespace-nowrap">
         <Link href="/" className="hover:text-forest-900 shrink-0">Home</Link>
@@ -59,23 +93,125 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
         <span className="text-forest-950 font-medium truncate">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14">
-        {/* Left Image Gallery */}
-        <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-[4/3] sm:aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-cream-100 border border-forest-800/10 shadow-lg relative">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageSrc}
-              alt={product.name}
-              onError={() => setImageSrc(DEFAULT_PLANT_IMAGE)}
-              className="w-full h-full object-cover"
-            />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14 items-start">
+        {/* Left Image Gallery - Sticky Studio Frame */}
+        <div className="lg:col-span-6 lg:sticky lg:top-28 space-y-3 sm:space-y-4">
+          <div className="group aspect-[4/5] sm:aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-b from-[#F6F2E7] to-[#EDE7D6] border border-forest-800/10 shadow-sm p-3 sm:p-5 relative flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              className="w-full h-full flex items-center justify-center cursor-zoom-in focus:outline-none"
+              aria-label={`View ${product.name} in full-screen viewer`}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeImageSrc}
+                alt={galleryImages[activeImageIndex]?.alt || product.name}
+                onError={() =>
+                  setBrokenImages((prev) => ({ ...prev, [activeImageIndex]: true }))
+                }
+                className="max-w-full max-h-full w-auto h-auto object-contain rounded-xl sm:rounded-2xl shadow-md group-hover:scale-[1.02] transition-transform duration-300"
+              />
+            </button>
+
             {product.is_featured && (
-              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-forest-900 text-sage-300 text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-forest-900/95 backdrop-blur-md text-sage-300 text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-md pointer-events-none">
                 ★ Best Seller
               </span>
             )}
+
+            {/* Wishlist Toggle */}
+            <button
+              type="button"
+              onClick={() => toggleWishlist(product.id)}
+              aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+              aria-pressed={saved}
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/95 backdrop-blur-md flex items-center justify-center shadow-md hover:scale-105 transition-transform border border-forest-800/10"
+            >
+              <Heart className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${saved ? 'fill-terracotta-500 text-terracotta-500' : 'text-forest-800'}`} />
+            </button>
+
+            {/* Photo Counter + Expand / Zoom Trigger Pill */}
+            <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between pointer-events-none">
+              <span className="bg-black/55 backdrop-blur-md text-white text-[10px] sm:text-[11px] font-medium px-2.5 py-1 rounded-full">
+                {galleryImages.length > 1
+                  ? `${activeImageIndex + 1} / ${galleryImages.length} photos`
+                  : 'Actual nursery photo'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(true)}
+                className="pointer-events-auto bg-white/95 hover:bg-white backdrop-blur-md text-forest-950 text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 transition-all hover:scale-105 border border-forest-800/10"
+                aria-label="Zoom product image"
+              >
+                <ZoomIn className="w-3.5 h-3.5 text-forest-700" />
+                <span>Tap to Zoom</span>
+              </button>
+            </div>
+
+            {/* Gallery Prev / Next Arrows */}
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex(
+                      (prev) => (prev - 1 + galleryImages.length) % galleryImages.length
+                    );
+                  }}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-forest-950 shadow-md flex items-center justify-center transition-all"
+                  aria-label="Previous product photo"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+                  }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-forest-950 shadow-md flex items-center justify-center transition-all"
+                  aria-label="Next product photo"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
+
+          {/* Thumbnail Strip */}
+          {galleryImages.length > 1 && (
+            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              {galleryImages.map((img, idx) => {
+                const thumbSrc = brokenImages[idx] ? DEFAULT_PLANT_IMAGE : img.url;
+                const active = idx === activeImageIndex;
+                return (
+                  <button
+                    key={`${img.url}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border-2 transition-all shrink-0 bg-cream-100 ${
+                      active
+                        ? 'border-forest-900 shadow-sm scale-[1.02]'
+                        : 'border-forest-800/10 opacity-70 hover:opacity-100'
+                    }`}
+                    aria-label={`Select photo ${idx + 1}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbSrc}
+                      alt={img.alt || `${product.name} ${idx + 1}`}
+                      onError={() =>
+                        setBrokenImages((prev) => ({ ...prev, [idx]: true }))
+                      }
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Right Product Buy Section */}
@@ -126,7 +262,7 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
           {variants.length > 0 && (
             <div className="space-y-2">
               <label className="text-xs font-bold uppercase tracking-wider text-forest-800 block">
-                Choose size
+                {isFertilizer ? 'Choose pack' : 'Choose size'}
               </label>
               <div className="grid grid-cols-2 gap-3">
                 {variants.map((v, idx) => (
@@ -235,6 +371,41 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
                     </div>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {/* Fertilizer & Soil Nutrition Card */}
+          {isFertilizer && (
+            <div className="bg-white rounded-3xl border border-forest-900/5 shadow-sm p-5 space-y-4">
+              <h3 className="font-heading font-bold text-sm text-forest-950 flex items-center gap-2">
+                <Sprout className="w-4 h-4 text-forest-700" /> Fertilizer &amp; Application Guide
+              </h3>
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div>
+                  <span className="font-bold text-forest-950 block">Form &amp; Type</span>
+                  <span className="text-forest-800/70">
+                    {[careMeta.form, careMeta.fertilizerType].filter(Boolean).join(' · ') || '100% Organic Nutrition'}
+                  </span>
+                </div>
+                <div>
+                  <span className="font-bold text-forest-950 block">Application</span>
+                  <span className="text-forest-800/70">
+                    {careMeta.applicationFrequency || careMeta.dosage || 'Once every 15-30 days'}
+                  </span>
+                </div>
+                {careMeta.npkRatio && (
+                  <div>
+                    <span className="font-bold text-forest-950 block">Nutrients / NPK</span>
+                    <span className="text-forest-800/70">{careMeta.npkRatio}</span>
+                  </div>
+                )}
+                {careMeta.dosage && (
+                  <div>
+                    <span className="font-bold text-forest-950 block">Dosage</span>
+                    <span className="text-forest-800/70">{careMeta.dosage}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}

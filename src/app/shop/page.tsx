@@ -40,7 +40,24 @@ const CATEGORY_SEO: Record<string, { title: string; h1: string; description: str
     description: `Shop breathable terracotta gamlas, ceramic planters and earthen pots in ${SITE.city}, ${SITE.state}.`,
     keywords: ['gamla', 'gamala', 'terracotta gamla', 'ceramic planter', 'flower pot', `gamla shop ${SITE.city}`],
   },
+  'seeds-gardening': {
+    title: `Buy Organic Plant Fertilizers, Vermicompost & Potting Mix | ${SITE.name}`,
+    h1: 'Fertilizers & Soil Nutrition',
+    description: `Organic vermicompost, neem cake, seaweed liquid fertilizer and aerated potting mixes delivered in ${SITE.city}, ${SITE.state}.`,
+    keywords: ['plant fertilizer', 'vermicompost', 'potting mix', 'neem cake', 'organic compost', `fertilizer ${SITE.city}`],
+  },
+  fertilizers: {
+    title: `Buy Organic Plant Fertilizers, Vermicompost & Potting Mix | ${SITE.name}`,
+    h1: 'Fertilizers & Soil Nutrition',
+    description: `Organic vermicompost, neem cake, seaweed liquid fertilizer and aerated potting mixes delivered in ${SITE.city}, ${SITE.state}.`,
+    keywords: ['plant fertilizer', 'vermicompost', 'potting mix', 'neem cake', 'organic compost', `fertilizer ${SITE.city}`],
+  },
 };
+
+function parseProductType(raw?: string): ProductType | null {
+  if (raw === 'plants' || raw === 'pots' || raw === 'fertilizers') return raw;
+  return null;
+}
 
 export async function generateMetadata({
   searchParams,
@@ -49,7 +66,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const cat = params?.category;
-  const type = params?.type === 'plants' || params?.type === 'pots' ? params.type : productTypeOf(cat);
+  const type = parseProductType(params?.type) ?? productTypeOf(cat);
   const baseUrl = SITE.url.replace(/\/$/, '');
 
   const canonicalParams = new URLSearchParams();
@@ -90,6 +107,19 @@ export async function generateMetadata({
     };
   }
 
+  if (type === 'fertilizers') {
+    const title = `Buy Organic Plant Fertilizers & Potting Soil in ${SITE.city} | ${SITE.name}`;
+    const description = `Shop vermicompost, neem cake, liquid plant boosters and organic potting mixes delivered in ${SITE.city}, ${SITE.state}.`;
+    return {
+      title,
+      description,
+      keywords: ['plant fertilizer', 'vermicompost', 'organic potting soil', 'neem cake', `plant food ${SITE.city}`],
+      alternates: { canonical: canonicalUrl },
+      robots: hasFilterNoise ? { index: false, follow: true } : { index: true, follow: true },
+      openGraph: { title, description, url: canonicalUrl, type: 'website' },
+    };
+  }
+
   if (type === 'plants') {
     const title = `Buy Fresh Nursery Plants Online in ${SITE.city} | ${SITE.name}`;
     const description = `Order healthy indoor, air-purifying, flowering and succulent plants fresh from our ${SITE.city} nursery.`;
@@ -122,8 +152,7 @@ export default async function ShopPage({
 }) {
   const params = await searchParams;
   const currentCategory = params?.category;
-  const currentType: ProductType | null =
-    params?.type === 'plants' || params?.type === 'pots' ? params.type : productTypeOf(currentCategory);
+  const currentType: ProductType | null = parseProductType(params?.type) ?? productTypeOf(currentCategory);
   const searchQuery = params?.q?.trim().toLowerCase();
   const allProducts = await getProducts();
 
@@ -181,7 +210,13 @@ export default async function ShopPage({
   const baseUrl = SITE.url.replace(/\/$/, '');
   const headingTitle =
     (currentCategory && CATEGORY_SEO[currentCategory]?.h1) ||
-    (currentType === 'pots' ? 'Pots & Gamlas' : currentType === 'plants' ? 'Nursery Plants' : 'Plants & Pots');
+    (currentType === 'pots'
+      ? 'Pots & Gamlas'
+      : currentType === 'fertilizers'
+      ? 'Fertilizers & Soil'
+      : currentType === 'plants'
+      ? 'Nursery Plants'
+      : 'Plants, Pots & Fertilizers');
 
   const collectionJsonLd = {
     '@context': 'https://schema.org',
@@ -288,7 +323,7 @@ export default async function ShopPage({
             <Leaf className="w-8 h-8" />
           </div>
           <h3 className="font-heading font-semibold text-lg text-forest-950">
-            No plants found
+            No items found
           </h3>
           <p className="text-xs text-forest-900/60 mt-1">
             Check back soon or explore our complete nursery range.
@@ -297,7 +332,7 @@ export default async function ShopPage({
             href="/shop"
             className="inline-block mt-4 text-xs font-bold text-forest-800 underline"
           >
-            View all plants
+            View all items
           </Link>
         </div>
       ) : (

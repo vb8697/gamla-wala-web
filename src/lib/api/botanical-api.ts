@@ -1,5 +1,5 @@
 import { createClient } from '@/utils/supabase/client';
-import { PincodeInfo, Coupon, PlantHold } from '@/types/database';
+import { PincodeInfo, Coupon, PlantHold, OrderStatus, PaymentStatus } from '@/types/database';
 import { SITE, findServiceArea } from '@/config/site';
 
 export interface PricingBreakdown {
@@ -305,5 +305,126 @@ export async function executeOrderTransaction({
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : String(err);
     return { success: false, error: msg };
+  }
+}
+
+export interface OrderItemSummary {
+  id: string;
+  product_name: string;
+  variant_name: string;
+  quantity: number;
+  unit_price_paise: number;
+  line_total_paise: number;
+}
+
+export interface CustomerOrder {
+  id: string;
+  order_number: string;
+  status: OrderStatus;
+  payment_status: PaymentStatus;
+  subtotal_paise: number;
+  discount_paise: number;
+  tax_paise: number;
+  shipping_paise: number;
+  total_paise: number;
+  shipping_address: {
+    recipient_name?: string;
+    phone?: string;
+    line1?: string;
+    line2?: string;
+    city?: string;
+    state?: string;
+    postal_code?: string;
+  };
+  customer_note?: string | null;
+  created_at: string;
+  updated_at?: string;
+  order_items?: OrderItemSummary[];
+  isLocalFallback?: boolean;
+}
+
+function getLocalOrdersKey(userId: string): string {
+  return `gamlawala_orders_${userId}`;
+}
+
+export function saveLocalOrderRecord(userId: string, order: CustomerOrder): void {
+  if (typeof window === 'undefined' || !userId) return;
+  try {
+    const existingRaw = localStorage.getItem(getLocalOrdersKey(userId));
+    const existing: CustomerOrder[] = existingRaw ? JSON.parse(existingRaw) : [];
+    const filtered = existing.filter((o) => o.order_number !== order.order_number);
+    localStorage.setItem(getLocalOrdersKey(userId), JSON.stringify([order, ...filtered].slice(0, 30)));
+  } catch {
+    // Ignore localStorage quota/parse issues
+  }
+}
+
+/**
+ * 7. Fetch Logged-In Customer Orders & Live Status from Supabase (with local fallback merge)
+ */
+export async function fetchUserOrders(
+  userId: string,
+  isDemo = false
+): Promise<{ orders: CustomerOrder[]; error?: string }> {
+  let localOrders: CustomerOrder[] = [];
+  if (typeof window !== 'undefined' && userId) {
+    try {
+      const saved = localStorage.getItem(getLocalOrdersKey(userId));
+      if (saved) localOrders = JSON.parse(saved);
+    } catch {
+      localOrders = [];
+    }
+  }
+
+  if (isDemo || !userId) {
+    return { orders: localOrders };
+  }
+
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from('orders')
+      .select(`
+        id,
+        order_number,
+        status,
+        payment_status,
+        subtotal_paise,
+        discount_paise,
+        tax_paise,
+        shipping_paise,
+        total_paise,
+        shipping_address,
+        customer_note,
+        created_at,
+        updated_at,
+        order_items (
+          id,
+          product_name,
+          variant_name,
+          quantity,
+          unit_price_paise,
+          line_total_paise
+        )
+      `)
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Orders fetch warning:', error.message);
+      return { orders: localOrders, error: error.message };
+    }
+
+    const remoteOrders = (data || []) as unknown as CustomerOrder[];
+    const seenNumbers = new Set(remoteOrders.map((o) => o.order_number));
+    const merged = [
+      ...remoteOrders,
+      ...localOrders.filter((lo) => !seenNumbers.has(lo.order_number)),
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    return { orders: merged };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { orders: localOrders, error: msg };
   }
 }
