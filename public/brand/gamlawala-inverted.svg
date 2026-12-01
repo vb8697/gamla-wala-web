@@ -1,27 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" fill="none">
-  <!-- Dark Green Rounded Container (#0F3D28) -->
   <rect width="520" height="180" rx="20" fill="#0F3D28" />
 
-  <!-- Potted Plant Icon (Crisp White) -->
   <g transform="translate(36, 40)">
-    <path d="M50 56 C46 42 42 22 55 9 C67 20 68 39 52 56 Z" fill="#FFFFFF" />
-    <path d="M48 57 C38 48 20 38 18 25 C25 21 39 23 48 42 Z" fill="#FFFFFF" />
-    <path d="M52 57 C58 48 74 38 82 27 C84 35 77 47 54 57 Z" fill="#FFFFFF" />
-    <rect x="22" y="58" width="56" height="10" rx="5" fill="#FFFFFF" />
-    <path d="M27 68 L32 86 C33 90 36 93 40 93 L60 93 C64 93 67 90 68 86 L73 68 Z" fill="#FFFFFF" />
+    <path d="M48 55 C40 42 26 30 16 26 C18 40 30 51 48 55 Z" fill="#95D5B2" />
+    <path d="M52 55 C60 42 74 30 84 26 C82 40 70 51 52 55 Z" fill="#95D5B2" />
+    <path d="M50 54 C42 38 42 18 50 8 C58 18 58 38 50 54 Z" fill="#95D5B2" />
+    <path d="M50 51 Q50 32 50 18 M46 52 Q35 42 24 33 M54 52 Q65 42 76 33" stroke="#0F3D28" stroke-width="2.2" stroke-linecap="round" opacity="0.7" />
+    <rect x="21" y="56" width="58" height="10.5" rx="5.25" fill="#E89D70" />
+    <path d="M26 66.5 L31 85 C32.5 91 37 94 43 94 L57 94 C63 94 67.5 91 69 85 L74 66.5 Z" fill="#E89D70" />
+    <path d="M44 94 L44 82.5 C44 79 46.7 76.5 50 76.5 C53.3 76.5 56 79 56 82.5 L56 94" fill="#0F3D28" opacity="0.45" />
   </g>
 
-  <!-- GamlaWala White Wordmark -->
   <g transform="translate(150, 50)">
-    <text x="0" y="52" fill="#FFFFFF" font-family="'Poppins', 'Inter', system-ui, sans-serif" font-size="52" font-weight="800" letter-spacing="-1">GamlaWala</text>
-    <!-- Leaf flourish -->
-    <path d="M272 18 C256 22 250 38 250 38 C250 38 266 38 274 27 C277 23 276 20 272 18 Z" fill="#FFFFFF" />
+    <text x="0" y="52" fill="#F8F6EE" font-family="'Fraunces', 'Poppins', Georgia, serif" font-size="52" font-weight="700" letter-spacing="-1">Gamla<tspan fill="#E89D70">Wala</tspan></text>
+    <path d="M276 16 C260 20 254 36 254 36 C254 36 270 36 278 25 C281 21 280 18 276 16 Z" fill="#95D5B2" />
 
-    <!-- Tagline: — Har Ghar Hariyali — -->
     <g transform="translate(2, 75)">
-      <line x1="0" y1="0" x2="35" y2="0" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" />
-      <text x="48" y="5" fill="#FFFFFF" font-family="'Inter', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="4">HAR GHAR HARIYALI</text>
-      <line x1="260" y1="0" x2="295" y2="0" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round" />
+      <line x1="0" y1="0" x2="35" y2="0" stroke="#95D5B2" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+      <text x="48" y="5" fill="#F8F6EE" fill-opacity="0.88" font-family="'Inter', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="4">HAR GHAR HARIYALI</text>
+      <line x1="262" y1="0" x2="297" y2="0" stroke="#95D5B2" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
     </g>
   </g>
 </svg>

@@ -37,6 +37,10 @@ export const metadata: Metadata = {
     default: `GamlaWala 🌱 — Nursery Plants & Gamlas Delivered in ${SITE.city}`,
     template: '%s | GamlaWala',
   },
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
   description: `Buy indoor plants, air-purifying greens and handmade terracotta gamlas online in ${SITE.city}, ${SITE.state}. Fresh nursery delivery to your doorstep within 24 hours.`,
   keywords: [
     'GamlaWala',
