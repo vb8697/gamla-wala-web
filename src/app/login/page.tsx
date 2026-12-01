@@ -6,13 +6,14 @@ import Link from 'next/link';
 import { useAuth } from '@/features/auth/auth-context';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { GamlaWalaLogo } from '@/components/brand/GamlaWalaLogo';
-import { Leaf, ShieldCheck, Truck, Sparkles, ArrowLeft } from 'lucide-react';
+import { Leaf, ShieldCheck, Truck, Sparkles, ArrowLeft, AlertCircle } from 'lucide-react';
 
 function LoginContent() {
-  const { profile, user, isLoading, signInDemoUser } = useAuth();
+  const { profile, user, isLoading, error, signInDemoUser } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = searchParams.get('next') || '/cart';
+  const authError = searchParams.get('auth_error') || error;
 
   useEffect(() => {
     if (!isLoading && (profile || user)) {
@@ -67,6 +68,15 @@ function LoginContent() {
 
         {/* Google Sign In Button */}
         <div className="space-y-3 pt-2">
+          {authError && (
+            <div className="p-3 rounded-xl bg-terracotta-50 border border-terracotta-200 text-terracotta-800 text-xs text-left flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-terracotta-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">Google Sign-In failed</p>
+                <p className="mt-0.5 break-words">{authError}</p>
+              </div>
+            </div>
+          )}
           <GoogleSignInButton variant="checkout" redirectPath={next} />
 
           {process.env.NODE_ENV !== 'production' && (

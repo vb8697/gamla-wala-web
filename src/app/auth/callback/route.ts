@@ -1,13 +1,46 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 
+function resolvePublicOrigin(request: NextRequest): string {
+  const { origin } = new URL(request.url);
+  if (process.env.NODE_ENV === "development") {
+    return origin;
+  }
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0].trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() || "https";
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return origin;
+}
+
+function sanitizeNextPath(rawNext: string | null): string {
+  if (!rawNext) return "/cart";
+  // Only allow safe relative paths within this app
+  if (rawNext.startsWith("/") && !rawNext.startsWith("//")) {
+    return rawNext;
+  }
+  return "/cart";
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/cart";
+  const oauthError = searchParams.get("error_description") || searchParams.get("error");
+  const next = sanitizeNextPath(searchParams.get("next"));
+  const publicOrigin = resolvePublicOrigin(request);
+
+  if (oauthError) {
+    const loginUrl = new URL("/login", publicOrigin);
+    loginUrl.searchParams.set("next", next);
+    loginUrl.searchParams.set("auth_error", oauthError);
+    return NextResponse.redirect(loginUrl);
+  }
 
   if (code) {
-    const destination = new URL(next.startsWith("/") ? next : `/${next}`, request.url);
+    const destination = new URL(next, publicOrigin);
     const response = NextResponse.redirect(destination);
 
     const supabase = createServerClient(
@@ -33,10 +66,14 @@ export async function GET(request: NextRequest) {
     }
 
     console.error("Supabase code exchange error:", error);
+    const loginUrl = new URL("/login", publicOrigin);
+    loginUrl.searchParams.set("next", next);
+    loginUrl.searchParams.set("auth_error", error.message);
+    return NextResponse.redirect(loginUrl);
   }
 
-  // Return to destination with informative param on failure
-  const fallbackUrl = new URL(next.startsWith("/") ? next : "/cart", request.url);
-  fallbackUrl.searchParams.set("auth_status", "callback_error");
-  return NextResponse.redirect(fallbackUrl);
+  const loginUrl = new URL("/login", publicOrigin);
+  loginUrl.searchParams.set("next", next);
+  loginUrl.searchParams.set("auth_error", "Missing OAuth authorization code.");
+  return NextResponse.redirect(loginUrl);
 }

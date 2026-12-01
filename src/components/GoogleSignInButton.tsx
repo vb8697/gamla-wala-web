@@ -163,7 +163,15 @@ export function GoogleSignInButton({
             </div>
 
             <p className="text-xs text-forest-900/80 mb-4 leading-relaxed">
-              Google OAuth integration is wired directly to your live Supabase project (<code className="bg-cream-100 px-1 py-0.5 rounded text-forest-800 font-mono text-[11px]">bfxktbtobusflbvbiotb</code>).
+              {error ? (
+                <span className="block bg-terracotta-50 border border-terracotta-200 text-terracotta-800 p-2.5 rounded-xl font-medium">
+                  Error: {error}
+                </span>
+              ) : (
+                <>
+                  Google OAuth integration is wired directly to your Supabase project (<code className="bg-cream-100 px-1 py-0.5 rounded text-forest-800 font-mono text-[11px]">bfxktbtobusflbvbiotb</code>).
+                </>
+              )}
             </p>
 
             <div className="bg-cream-50 border border-forest-800/10 rounded-2xl p-4 text-xs space-y-2 mb-4">
