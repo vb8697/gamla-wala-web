@@ -4,14 +4,53 @@ import { Sun, Droplet, Wind, ShieldAlert, Sparkles, Check, Leaf } from 'lucide-r
 import Link from 'next/link';
 import { SITE } from '@/config/site';
 
+const careUrl = `${SITE.url.replace(/\/$/, '')}/plant-care`;
+
 export const metadata: Metadata = {
-  title: `Plant Care Guide & Maintenance Tips | ${SITE.name}`,
-  description: `Expert botanical care guide for indoor plants, watering schedule, sunlight requirements, and super-drainage potting mix in ${SITE.city}, ${SITE.state}.`,
+  title: `Plant Care Guide & Soil Tips for Indoor Plants | ${SITE.name}`,
+  description: `Expert botanical care guide for indoor plants, watering schedule, sunlight requirements, and super-drainage potting mix for gamlas in ${SITE.city}, ${SITE.state}.`,
+  keywords: [
+    'plant care guide',
+    'indoor plant watering',
+    'potting mix for gamla',
+    'how to care for indoor plants India',
+    'GamlaWala',
+  ],
+  alternates: {
+    canonical: careUrl,
+  },
+  openGraph: {
+    title: `Plant Care Guide & Maintenance Tips | ${SITE.name}`,
+    description: `Keep your indoor plants and gamlas thriving with watering, light and soil tips from ${SITE.name}.`,
+    url: careUrl,
+    type: 'article',
+  },
 };
 
 export default function PlantCarePage() {
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: 'Keep Your Indoor Plants Thriving — Light, Watering & Potting Mix Guide',
+    description:
+      'Complete care guide for Indian houseplants including Snake Plant, Money Plant, Monstera, sunlight placement, finger moisture test, and drainage soil mix.',
+    author: {
+      '@type': 'Organization',
+      name: SITE.name,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE.name,
+    },
+    mainEntityOfPage: careUrl,
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto">
         <span className="eyebrow block mb-2">

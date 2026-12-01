@@ -16,9 +16,11 @@ export default function robots(): MetadataRoute.Robots {
           '/auth/*',
           '/api/*',
           '/login',
+          '/todos',
         ],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }
+

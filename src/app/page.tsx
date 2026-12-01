@@ -44,8 +44,51 @@ export default async function HomePage() {
     },
   ];
 
+  const faqs = [
+    { q: `Which areas of ${SITE.city} do you deliver plants & gamlas to?`, a: `GamlaWala delivers live indoor plants, outdoor plants, and terracotta gamlas across ${SITE.city}. Enter your PIN code on any product page to confirm.` },
+    { q: 'How fast is plant & gamla delivery?', a: `${PRIMARY_AREA.deliveryLabel}. Orders placed before 4 PM are usually delivered the next morning.` },
+    { q: 'Can I pay cash on delivery?', a: 'Yes. You can pay by UPI, card or cash when your plant or gamla reaches you.' },
+    { q: 'What if my plant arrives damaged?', a: 'Send us a photo within 7 days and GamlaWala will replace it free of charge.' },
+    { q: 'I am new to plants. What should I buy?', a: 'Start with a Snake Plant or Money Plant in a breathable terracotta gamla. They are hard to kill and need very little light.' },
+  ];
+
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  };
+
+  const baseUrl = SITE.url.replace(/\/$/, '');
+
+  const bestSellersListJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Best Selling Plants & Gamlas in ${SITE.city}`,
+    itemListElement: products.slice(0, 6).map((p, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: `${baseUrl}/products/${p.slug}`,
+      name: p.name,
+    })),
+  };
+
   return (
     <div className="space-y-12 sm:space-y-20 md:space-y-28 pb-16 sm:pb-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(bestSellersListJsonLd) }}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden bg-cream-100">
         <div className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-sage-200/50 blur-3xl pointer-events-none" />
@@ -266,13 +309,7 @@ export default async function HomePage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
         <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950 text-center mb-6 sm:mb-8">Common questions</h2>
         <div className="space-y-3">
-          {[
-            { q: `Which areas of ${SITE.city} do you deliver to?`, a: `We deliver across ${SITE.city}. Enter your PIN code on any product page to confirm. ` },
-            { q: 'How fast is delivery?', a: `${PRIMARY_AREA.deliveryLabel}. Orders placed before 4 PM are usually delivered the next morning.` },
-            { q: 'Can I pay cash on delivery?', a: 'Yes. You can pay by UPI, card or cash when the plant reaches you.' },
-            { q: 'What if my plant arrives damaged?', a: 'Send us a photo within 7 days and we will replace it free of charge.' },
-            { q: 'I am new to plants. What should I buy?', a: 'Start with a Snake Plant or Money Plant. They are hard to kill and need very little light. ' },
-          ].map((item) => (
+          {faqs.map((item) => (
             <details key={item.q} className="group bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm px-4 sm:px-5 py-3.5 sm:py-4 open:shadow-md">
               <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-heading font-semibold text-sm text-forest-950">
                 {item.q}

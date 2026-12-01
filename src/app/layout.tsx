@@ -34,17 +34,24 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `GamlaWala 🌱 — Nursery Plants & Gamlas Delivered in ${SITE.city}`,
+    default: `GamlaWala — Buy Plants & Handmade Gamlas Online in ${SITE.city}`,
     template: '%s | GamlaWala',
   },
   icons: {
     icon: '/favicon.svg',
     apple: '/favicon.svg',
   },
-  description: `Buy indoor plants, air-purifying greens and handmade terracotta gamlas online in ${SITE.city}, ${SITE.state}. Fresh nursery delivery to your doorstep within 24 hours.`,
+  description: `Shop fresh indoor plants, air-purifying plants, flowering greens and handmade terracotta gamlas (gamala) online at GamlaWala. Delivered fresh in ${SITE.city}, ${SITE.state} within 24 hours.`,
   keywords: [
     'GamlaWala',
+    'Gamla Wala',
+    'Gamlawla',
+    'Gamla',
+    'Gamala',
     'Har Ghar Hariyali',
+    'plants',
+    'buy plants online',
+    'buy gamla online',
     `plants in ${SITE.city}`,
     `buy plants online ${SITE.city}`,
     `plant nursery ${SITE.city}`,
@@ -61,8 +68,8 @@ export const metadata: Metadata = {
     canonical: SITE.url,
   },
   openGraph: {
-    title: `GamlaWala 🌱 — Plants & Pots Delivered in ${SITE.city}`,
-    description: 'Fresh nursery plants and handmade gamlas at your door. Har Ghar Hariyali.',
+    title: `GamlaWala — Buy Plants & Gamlas Online in ${SITE.city}`,
+    description: 'Fresh nursery plants and handmade gamlas delivered to your door. Har Ghar Hariyali.',
     url: SITE.url,
     siteName: 'GamlaWala',
     locale: 'en_IN',
@@ -76,13 +83,35 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const baseUrl = SITE.url.replace(/\/$/, '');
+
+  const websiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: SITE.name,
+    alternateName: ['Gamla Wala', 'Gamlawla', 'Gamala', 'GamlaWala Nursery'],
+    url: baseUrl,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${baseUrl}/shop?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  };
+
   const storeJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'GardenStore',
     name: SITE.name,
-    description: `Fresh nursery plants and handmade terracotta gamlas delivered in ${SITE.city}, ${SITE.state}.`,
-    url: SITE.url,
+    alternateName: ['Gamla Wala', 'Gamlawla', 'Gamala', 'GamlaWala Plant Nursery'],
+    description: `Fresh nursery plants, indoor greens and handmade terracotta gamlas (gamala) delivered in ${SITE.city}, ${SITE.state}.`,
+    url: baseUrl,
+    logo: `${baseUrl}/favicon.svg`,
     telephone: SITE.phoneDisplay,
+    priceRange: '₹99 - ₹2999',
+    areaServed: {
+      '@type': 'City',
+      name: SITE.city,
+    },
     address: {
       '@type': 'PostalAddress',
       addressLocality: SITE.city,
@@ -110,6 +139,10 @@ export default function RootLayout({
   return (
     <html lang="en-IN" className={`${inter.variable} ${fraunces.variable}`}>
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }}

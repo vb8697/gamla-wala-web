@@ -8,6 +8,14 @@ import { SITE } from '@/config/site';
 
 export const revalidate = 30;
 
+function toShareableImageUrl(rawUrl?: string | null): string {
+  const baseUrl = SITE.url.replace(/\/$/, '');
+  if (rawUrl && /^https?:\/\//i.test(rawUrl)) {
+    return rawUrl;
+  }
+  return `${baseUrl}/opengraph-image`;
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -25,19 +33,32 @@ export async function generateMetadata({
   const primaryVariant = product.product_variants?.[0];
   const price = primaryVariant ? (primaryVariant.price_paise / 100).toFixed(0) : '';
   const priceText = price ? `at ₹${price}` : '';
-  const primaryImage = product.product_images?.[0]?.storage_path || '/placeholder-plant.png';
+  const rawImg =
+    product.product_images?.find((img) => img.is_primary)?.storage_path ||
+    product.product_images?.[0]?.storage_path;
+  const shareImage = toShareableImageUrl(rawImg);
   const botanicalInfo = product.botanical_name ? `(${product.botanical_name})` : '';
 
   const title = `Buy ${product.name} ${botanicalInfo} Online in ${SITE.city} ${priceText} | ${SITE.name}`;
   const description =
     product.description?.slice(0, 160) ||
-    `Order fresh ${product.name} with doorstep delivery in ${SITE.city}, ${SITE.state}. High quality nursery plants, potting mix, and terracotta gamlas from ${SITE.name}.`;
+    `Order fresh ${product.name} with 24h doorstep delivery in ${SITE.city}, ${SITE.state}. Nursery plants, potting mix, and handmade terracotta gamlas from ${SITE.name}.`;
 
   const productUrl = `${SITE.url.replace(/\/$/, '')}/products/${product.slug}`;
 
   return {
     title,
     description,
+    keywords: [
+      product.name,
+      ...(product.botanical_name ? [product.botanical_name] : []),
+      product.categories?.name || 'Plants',
+      `buy ${product.name} ${SITE.city}`,
+      'GamlaWala',
+      'Gamla',
+      'Gamala',
+      'plants online',
+    ],
     alternates: {
       canonical: productUrl,
     },
@@ -48,9 +69,9 @@ export async function generateMetadata({
       type: 'website',
       images: [
         {
-          url: primaryImage,
-          width: 800,
-          height: 800,
+          url: shareImage,
+          width: 1200,
+          height: 630,
           alt: product.name,
         },
       ],
@@ -59,7 +80,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: [primaryImage],
+      images: [shareImage],
     },
   };
 }
@@ -87,16 +108,23 @@ export default async function ProductDetailPage({
       : [];
 
   const primaryVariant = product.product_variants?.[0];
-  const primaryImage = product.product_images?.[0]?.storage_path;
-  const productUrl = `${SITE.url.replace(/\/$/, '')}/products/${product.slug}`;
+  const rawImg =
+    product.product_images?.find((img) => img.is_primary)?.storage_path ||
+    product.product_images?.[0]?.storage_path;
+  const shareImage = toShareableImageUrl(rawImg);
+  const baseUrl = SITE.url.replace(/\/$/, '');
+  const productUrl = `${baseUrl}/products/${product.slug}`;
 
   // Schema.org Product Structured Data (JSON-LD) for Google Rich Snippets
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    image: primaryImage ? [primaryImage] : [],
-    description: product.description,
+    image: [shareImage],
+    description:
+      product.description ||
+      `Fresh ${product.name} from ${SITE.name} nursery in ${SITE.city}, ${SITE.state}.`,
+    category: product.categories?.name || 'Plants & Planters',
     sku: primaryVariant?.sku || product.slug,
     brand: {
       '@type': 'Brand',
@@ -107,6 +135,7 @@ export default async function ProductDetailPage({
       url: productUrl,
       priceCurrency: 'INR',
       price: primaryVariant ? (primaryVariant.price_paise / 100).toString() : '0',
+      priceValidUntil: '2027-12-31',
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
       seller: {
@@ -125,11 +154,40 @@ export default async function ProductDetailPage({
       : {}),
   };
 
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: `${baseUrl}/shop` },
+      ...(product.categories?.slug
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: product.categories.name,
+              item: `${baseUrl}/shop?category=${product.categories.slug}`,
+            },
+          ]
+        : []),
+      {
+        '@type': 'ListItem',
+        position: product.categories?.slug ? 4 : 3,
+        name: product.name,
+        item: productUrl,
+      },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <ProductDetailClient product={product} pairedPots={pairedPots} />
     </>

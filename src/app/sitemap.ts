@@ -34,5 +34,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  return [...staticEntries, ...productEntries];
+  const categoryPaths = [
+    '/shop?type=plants',
+    '/shop?type=pots',
+    '/shop?category=indoor-plants',
+    '/shop?category=air-purifying',
+    '/shop?category=outdoor-plants',
+    '/shop?category=succulents',
+    '/shop?category=pots-planters',
+  ];
+
+  const categoryEntries: MetadataRoute.Sitemap = categoryPaths.map((path) => ({
+    url: `${baseUrl}${path}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.85,
+  }));
+
+  return [...staticEntries, ...categoryEntries, ...productEntries];
 }
+
