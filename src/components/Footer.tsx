@@ -6,54 +6,54 @@ import { SITE, whatsappLink } from '@/config/site';
 
 export function Footer() {
   return (
-    <footer className="bg-forest-950 text-cream-100 pt-16 pb-12 border-t border-forest-800">
+    <footer className="bg-forest-950 text-cream-100 pt-10 sm:pt-16 pb-10 sm:pb-12 border-t border-forest-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Trust Badges */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 pb-12 border-b border-forest-800/80 mb-12">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400">
-              <Truck className="w-5 h-5" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 pb-8 sm:pb-12 border-b border-forest-800/80 mb-8 sm:mb-12">
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400 shrink-0">
+              <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-white">Transit-Safe Packaging</h4>
-              <p className="text-xs text-cream-200/60">Multi-layer protective cardboard</p>
+              <h4 className="font-semibold text-xs sm:text-sm text-white">Transit-Safe Packaging</h4>
+              <p className="text-[11px] sm:text-xs text-cream-200/60">Protective cardboard</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400">
-              <ShieldCheck className="w-5 h-5" />
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400 shrink-0">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-white">7-Day Healthy Guarantee</h4>
-              <p className="text-xs text-cream-200/60">Free replacement if it arrives unhealthy</p>
+              <h4 className="font-semibold text-xs sm:text-sm text-white">7-Day Guarantee</h4>
+              <p className="text-[11px] sm:text-xs text-cream-200/60">Free replacement</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400">
-              <Leaf className="w-5 h-5" />
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400 shrink-0">
+              <Leaf className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-white">Nursery Fresh Plants</h4>
-              <p className="text-xs text-cream-200/60">Handpicked at our nursery</p>
+              <h4 className="font-semibold text-xs sm:text-sm text-white">Nursery Fresh</h4>
+              <p className="text-[11px] sm:text-xs text-cream-200/60">Handpicked daily</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400">
-              <RefreshCw className="w-5 h-5" />
+          <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-forest-900 border border-forest-800 flex items-center justify-center text-sage-400 shrink-0">
+              <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-sm text-white">Local Delivery & COD</h4>
-              <p className="text-xs text-cream-200/60">Delivering in {SITE.city}, {SITE.state}</p>
+              <h4 className="font-semibold text-xs sm:text-sm text-white">Local Delivery &amp; COD</h4>
+              <p className="text-[11px] sm:text-xs text-cream-200/60">In {SITE.city}, {SITE.state}</p>
             </div>
           </div>
         </div>
 
         {/* Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          <div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-12">
+          <div className="col-span-2 md:col-span-1">
             <div className="mb-4">
               <GamlaWalaLogo variant="inverted" size="md" />
             </div>
@@ -104,8 +104,8 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-4">
+          <div className="col-span-2 md:col-span-1">
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-3 sm:mb-4">
               Delivery Area
             </h4>
             <p className="text-xs text-cream-200/70 mb-3">

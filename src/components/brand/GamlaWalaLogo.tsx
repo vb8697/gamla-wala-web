@@ -196,9 +196,9 @@ export function GamlaWalaLogo({
 }: GamlaWalaLogoProps) {
   const sizeMap = {
     sm: { mark: 'w-7 h-7', text: 'text-lg', sub: 'text-[9px]' },
-    md: { mark: 'w-10 h-10', text: 'text-2xl', sub: 'text-[11px]' },
-    lg: { mark: 'w-14 h-14', text: 'text-3xl', sub: 'text-xs' },
-    xl: { mark: 'w-20 h-20', text: 'text-4xl', sub: 'text-sm' },
+    md: { mark: 'w-8 h-8 sm:w-10 sm:h-10', text: 'text-lg sm:text-2xl', sub: 'text-[8px] sm:text-[11px]' },
+    lg: { mark: 'w-12 h-12 sm:w-14 sm:h-14', text: 'text-2xl sm:text-3xl', sub: 'text-[10px] sm:text-xs' },
+    xl: { mark: 'w-16 h-16 sm:w-20 sm:h-20', text: 'text-3xl sm:text-4xl', sub: 'text-xs sm:text-sm' },
   }[size];
 
   // Icon only
@@ -336,7 +336,7 @@ export function GamlaWalaLogo({
 
   // Default: Primary Horizontal Lockup
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-3 ${className}`}>
       <GamlaWalaMark
         className={sizeMap.mark}
         potColor="#D98B5A"
@@ -350,21 +350,21 @@ export function GamlaWalaLogo({
             Gamla<span className="text-[#0F3D28]">Wala</span>
           </span>
           <svg
-            className="w-3.5 h-3.5 -mt-3.5 -ml-0.5 text-[#1B5E3B] fill-current"
+            className="w-3 h-3 sm:w-3.5 sm:h-3.5 -mt-2.5 sm:-mt-3.5 -ml-0.5 text-[#1B5E3B] fill-current"
             viewBox="0 0 24 24"
           >
             <path d="M17 8C8 10 5 19 5 19C5 19 14 19 18 13C19.5 10.5 19 9 17 8Z" />
           </svg>
         </div>
         {showTagline && (
-          <div className="flex items-center gap-1.5 mt-1">
-            <span className="h-[1px] w-3 bg-[#1B5E3B]/40" />
+          <div className="flex items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1">
+            <span className="h-[1px] w-2 sm:w-3 bg-[#1B5E3B]/40" />
             <span
-              className={`font-semibold tracking-[0.22em] uppercase text-[#1B5E3B] leading-tight ${sizeMap.sub}`}
+              className={`font-semibold tracking-[0.14em] sm:tracking-[0.22em] uppercase text-[#1B5E3B] leading-tight whitespace-nowrap ${sizeMap.sub}`}
             >
               Har Ghar Hariyali
             </span>
-            <span className="h-[1px] w-3 bg-[#1B5E3B]/40" />
+            <span className="h-[1px] w-2 sm:w-3 bg-[#1B5E3B]/40" />
           </div>
         )}
       </div>

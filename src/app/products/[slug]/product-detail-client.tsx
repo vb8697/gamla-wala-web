@@ -49,20 +49,20 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-12 pb-28 lg:pb-12">
       {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-xs text-forest-800/60 mb-6">
-        <Link href="/" className="hover:text-forest-900">Home</Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <Link href="/shop" className="hover:text-forest-900">Shop</Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-forest-950 font-medium">{product.name}</span>
+      <nav className="flex items-center gap-1.5 sm:gap-2 text-xs text-forest-800/60 mb-4 sm:mb-6 overflow-hidden whitespace-nowrap">
+        <Link href="/" className="hover:text-forest-900 shrink-0">Home</Link>
+        <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+        <Link href="/shop" className="hover:text-forest-900 shrink-0">Shop</Link>
+        <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+        <span className="text-forest-950 font-medium truncate">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10 lg:gap-14">
         {/* Left Image Gallery */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="aspect-square rounded-3xl overflow-hidden bg-cream-100 border border-forest-800/10 shadow-lg relative">
+          <div className="aspect-[4/3] sm:aspect-square rounded-2xl sm:rounded-3xl overflow-hidden bg-cream-100 border border-forest-800/10 shadow-lg relative">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageSrc}
@@ -71,7 +71,7 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
               className="w-full h-full object-cover"
             />
             {product.is_featured && (
-              <span className="absolute top-4 left-4 bg-forest-900 text-sage-300 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
+              <span className="absolute top-3 left-3 sm:top-4 sm:left-4 bg-forest-900 text-sage-300 text-[10px] sm:text-xs font-bold px-2.5 sm:px-3 py-1 rounded-full uppercase tracking-wider shadow-md">
                 ★ Best Seller
               </span>
             )}
@@ -79,40 +79,40 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
         </div>
 
         {/* Right Product Buy Section */}
-        <div className="lg:col-span-6 space-y-6">
+        <div className="lg:col-span-6 space-y-5 sm:space-y-6">
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <span className="text-xs font-bold uppercase tracking-widest text-forest-600 block">
                 {product.categories?.name || 'Live Botanicals'}
               </span>
               {product.rating && (
-                <span className="text-xs font-bold text-amber-900 flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">
-                  ★ {product.rating} <span className="text-forest-800/60 font-normal">({product.review_count || 100}+ reviews)</span>
+                <span className="text-xs font-bold text-amber-900 flex items-center gap-1 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md shrink-0">
+                  ★ {product.rating} <span className="text-forest-800/60 font-normal">({product.review_count || 100}+)</span>
                 </span>
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950 leading-tight">
+            <h1 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950 leading-tight">
               {product.name}
             </h1>
             {product.botanical_name && (
-              <p className="text-sm italic text-forest-800/70 mt-1">
+              <p className="text-xs sm:text-sm italic text-forest-800/70 mt-1">
                 Botanical species: <strong>{product.botanical_name}</strong>
               </p>
             )}
           </div>
 
           {/* Price Block */}
-          <div className="bg-cream-100 p-5 rounded-2xl border border-forest-800/10 flex items-baseline gap-4">
-            <span className="text-3xl font-medium font-heading text-forest-950">
+          <div className="bg-cream-100 p-3.5 sm:p-5 rounded-2xl border border-forest-800/10 flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <span className="text-2xl sm:text-3xl font-medium font-heading text-forest-950">
               {formatPaise(activeVariant.price_paise)}
             </span>
             {activeVariant.compare_at_price_paise && (
-              <span className="text-base text-forest-900/40 line-through">
+              <span className="text-sm sm:text-base text-forest-900/40 line-through">
                 {formatPaise(activeVariant.compare_at_price_paise)}
               </span>
             )}
-            <span className="text-xs text-sage-600 font-bold ml-auto bg-sage-100 px-2.5 py-1 rounded-md">
+            <span className="text-[11px] sm:text-xs text-sage-600 font-bold ml-auto bg-sage-100 px-2.5 py-1 rounded-md">
               Inclusive of GST
             </span>
           </div>
@@ -266,17 +266,56 @@ export function ProductDetailClient({ product, pairedPots = [] }: { product: Pro
           )}
 
           {/* Shipping & Guarantee */}
-          <div className="grid grid-cols-2 gap-3 text-xs text-forest-800/80 pt-2">
-            <div className="flex items-center gap-2 bg-cream-100 p-3 rounded-xl border border-forest-800/10">
-              <Truck className="w-4 h-4 text-forest-700" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-xs text-forest-800/80 pt-2">
+            <div className="flex items-center gap-2.5 bg-cream-100 p-3 rounded-xl border border-forest-800/10">
+              <Truck className="w-4 h-4 text-forest-700 shrink-0" />
               <span>Delivered fresh in {SITE.city} within 24h</span>
             </div>
-            <div className="flex items-center gap-2 bg-cream-100 p-3 rounded-xl border border-forest-800/10">
-              <ShieldCheck className="w-4 h-4 text-forest-700" />
+            <div className="flex items-center gap-2.5 bg-cream-100 p-3 rounded-xl border border-forest-800/10">
+              <ShieldCheck className="w-4 h-4 text-forest-700 shrink-0" />
               <span>7-day replacement if it arrives unhealthy</span>
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Sticky Mobile Bottom Add-to-Cart Bar */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-forest-800/15 px-4 py-3 shadow-[0_-8px_24px_rgba(15,61,40,0.08)] flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-lg font-heading font-bold text-forest-950">
+              {formatPaise(activeVariant.price_paise * quantity)}
+            </span>
+            {activeVariant.compare_at_price_paise && (
+              <span className="text-xs text-forest-900/40 line-through">
+                {formatPaise(activeVariant.compare_at_price_paise * quantity)}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-forest-800/70 truncate">
+            {activeVariant.variant_name} · Qty {quantity}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className={`px-5 py-3 rounded-full font-bold text-xs flex items-center gap-2 transition-all shadow-md shrink-0 ${
+            added
+              ? 'bg-sage-500 text-forest-950'
+              : 'bg-forest-900 hover:bg-forest-800 text-cream-50'
+          }`}
+        >
+          {added ? (
+            <>
+              <Check className="w-4 h-4" /> Added!
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="w-4 h-4 text-sage-300" /> Add to Cart
+            </>
+          )}
+        </button>
       </div>
     </div>
   );

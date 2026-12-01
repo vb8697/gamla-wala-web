@@ -365,7 +365,7 @@ export default function CartAndCheckoutPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 md:py-16">
       {/* 15-Minute Botanical Hold Banner */}
       {isHoldingStock && (
         <div className="mb-6 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-center justify-between text-amber-950 text-sm shadow-sm">
@@ -386,29 +386,29 @@ export default function CartAndCheckoutPage() {
         </div>
       )}
 
-      <div className="mb-8">
-        <span className="eyebrow block mb-2">Checkout</span>
-        <h1 className="text-4xl font-medium font-heading text-forest-950">Your cart</h1>
-        <ol className="flex items-center gap-2 mt-4 text-sm text-forest-900/60">
+      <div className="mb-6 sm:mb-8">
+        <span className="eyebrow block mb-1.5 sm:mb-2">Checkout</span>
+        <h1 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950">Your cart</h1>
+        <ol className="flex items-center gap-2 mt-3 sm:mt-4 text-xs sm:text-sm text-forest-900/60">
           <li className="font-semibold text-forest-900">1 Review</li><li>›</li>
           <li className="font-semibold text-forest-900">2 Delivery</li><li>›</li>
           <li>3 Payment</li>
         </ol>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-10">
         {/* Left Column: Items & Delivery Form */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8">
           {/* Selected Items */}
-          <div className="bg-white rounded-3xl border border-forest-900/5 shadow-sm p-6 space-y-4 shadow-sm">
-            <h2 className="font-heading font-bold text-base text-forest-950 border-b border-forest-800/10 pb-3 flex items-center justify-between">
+          <div className="bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm p-4 sm:p-6 space-y-4">
+            <h2 className="font-heading font-bold text-base text-forest-950 border-b border-forest-800/10 pb-3 flex flex-wrap items-center justify-between gap-2">
               <span>Items ({items.length})</span>
-              <span className="text-sm text-forest-900/50 font-normal">Free delivery above ₹499</span>
+              <span className="text-xs sm:text-sm text-sage-700 font-medium">Free delivery included</span>
             </h2>
 
             <div className="divide-y divide-forest-800/10">
               {items.map((item) => (
-                <div key={item.id} className="py-4 flex gap-4 items-center">
+                <div key={item.id} className="py-3.5 sm:py-4 flex gap-3 sm:gap-4 items-start sm:items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={
@@ -419,37 +419,76 @@ export default function CartAndCheckoutPage() {
                     className="w-16 h-16 rounded-xl object-cover bg-cream-100 flex-shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-heading font-bold text-sm text-forest-950 truncate">
-                      {item.product.name}
-                    </h3>
-                    <p className="text-sm text-sage-600 font-medium">
-                      {item.variant.variant_name}
-                      {item.variant.pot_size ? ` (${item.variant.pot_size})` : ''}
-                    </p>
-                    <span className="text-sm font-bold text-forest-900 mt-1 block">
-                      {formatPaise(item.variant.price_paise)}
-                    </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="font-heading font-bold text-sm text-forest-950 truncate">
+                          {item.product.name}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-sage-600 font-medium truncate">
+                          {item.variant.variant_name}
+                          {item.variant.pot_size ? ` (${item.variant.pot_size})` : ''}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        className="text-terracotta-500/70 hover:text-terracotta-700 p-1 shrink-0 sm:hidden"
+                        aria-label="Remove item"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 mt-2 sm:mt-1">
+                      <span className="text-sm font-bold text-forest-900 block">
+                        {formatPaise(item.variant.price_paise)}
+                      </span>
+                      <div className="flex items-center border border-forest-800/20 rounded-lg overflow-hidden bg-cream-50 sm:hidden">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, -1)}
+                          className="p-1.5 hover:bg-cream-200 text-forest-900"
+                          aria-label="Decrease quantity"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span className="px-2.5 text-sm font-bold text-forest-950">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, 1)}
+                          className="p-1.5 hover:bg-cream-200 text-forest-900"
+                          aria-label="Increase quantity"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="flex items-center border border-forest-800/20 rounded-lg overflow-hidden bg-cream-50">
+                  <div className="hidden sm:flex items-center border border-forest-800/20 rounded-lg overflow-hidden bg-cream-50">
                     <button
+                      type="button"
                       onClick={() => updateQuantity(item.id, -1)}
-                      className="p-1 hover:bg-cream-200 text-forest-900"
+                      className="p-1.5 hover:bg-cream-200 text-forest-900"
+                      aria-label="Decrease quantity"
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="px-2 text-sm font-bold text-forest-950">{item.quantity}</span>
+                    <span className="px-2.5 text-sm font-bold text-forest-950">{item.quantity}</span>
                     <button
+                      type="button"
                       onClick={() => updateQuantity(item.id, 1)}
-                      className="p-1 hover:bg-cream-200 text-forest-900"
+                      className="p-1.5 hover:bg-cream-200 text-forest-900"
+                      aria-label="Increase quantity"
                     >
                       <Plus className="w-3 h-3" />
                     </button>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => removeItem(item.id)}
-                    className="text-terracotta-500/70 hover:text-terracotta-700 p-1"
+                    className="hidden sm:block text-terracotta-500/70 hover:text-terracotta-700 p-1"
+                    aria-label="Remove item"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -521,27 +560,27 @@ export default function CartAndCheckoutPage() {
           )}
 
           {/* Delivery Address Form */}
-          <form id="checkout-form" onSubmit={handleSubmit} className="bg-white rounded-3xl border border-forest-900/5 shadow-sm p-6 space-y-4 shadow-sm">
-            <h2 className="font-heading font-bold text-base text-forest-950 border-b border-forest-800/10 pb-3 flex items-center justify-between">
+          <form id="checkout-form" onSubmit={handleSubmit} className="bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm p-4 sm:p-6 space-y-4">
+            <h2 className="font-heading font-bold text-base text-forest-950 border-b border-forest-800/10 pb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-2">
                 <Truck className="w-4 h-4 text-forest-700" /> Delivery address
               </span>
               {!profile && (
                 <span className="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <Lock className="w-3 h-3 text-amber-700" /> Sign In Required to Submit
+                  <Lock className="w-3 h-3 text-amber-700" /> Sign In Required
                 </span>
               )}
             </h2>
 
             {!profile && (
-              <div className="p-3 bg-amber-50/80 border border-amber-200 text-amber-950 text-sm rounded-xl flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0" />
+              <div className="p-3 bg-amber-50/80 border border-amber-200 text-amber-950 text-xs sm:text-sm rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+                <div className="flex items-start sm:items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0 mt-0.5 sm:mt-0" />
                   <span>You must sign in with Google to place this order and unlock 100% transit-safe delivery.</span>
                 </div>
                 <Link
                   href="/login?next=/cart"
-                  className="font-bold text-sm underline text-amber-900 hover:text-black flex-shrink-0"
+                  className="font-bold text-xs sm:text-sm underline text-amber-900 hover:text-black flex-shrink-0 self-end sm:self-auto"
                 >
                   Sign In Now →
                 </Link>
@@ -609,7 +648,7 @@ export default function CartAndCheckoutPage() {
                   placeholder="e.g. Rahul Sharma"
                   value={formData.recipient_name}
                   onChange={(e) => setFormData({ ...formData, recipient_name: e.target.value })}
-                  className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
               </div>
 
@@ -623,7 +662,7 @@ export default function CartAndCheckoutPage() {
                   placeholder="98765 43210"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
               </div>
             </div>
@@ -638,7 +677,7 @@ export default function CartAndCheckoutPage() {
                 placeholder="Flat 402, Green Valley Apartments"
                 value={formData.line1}
                 onChange={(e) => setFormData({ ...formData, line1: e.target.value })}
-                className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
               />
             </div>
 
@@ -649,12 +688,13 @@ export default function CartAndCheckoutPage() {
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
                   required
                   maxLength={6}
-                  placeholder="110001"
+                  placeholder="132001"
                   value={formData.postal_code}
                   onChange={(e) => handlePincodeChange(e.target.value)}
-                  className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
               </div>
 
@@ -667,7 +707,7 @@ export default function CartAndCheckoutPage() {
                   required
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
               </div>
 
@@ -680,7 +720,7 @@ export default function CartAndCheckoutPage() {
                   required
                   value={formData.state}
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                  className="w-full text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base sm:text-sm bg-cream-50 border border-forest-800/15 rounded-xl px-3.5 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
               </div>
             </div>

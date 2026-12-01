@@ -50,11 +50,12 @@ export function PincodeChecker({ defaultPincode = SITE.defaultPincode }: { defau
           <MapPin className="w-3.5 h-3.5 text-forest-700/50 absolute left-3 top-3" />
           <input
             type="text"
+            inputMode="numeric"
             maxLength={6}
             placeholder="Enter 6-digit PIN code"
             value={pincode}
             onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-            className="w-full text-xs bg-white border border-forest-800/15 rounded-xl pl-8 pr-3 py-2 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+            className="w-full text-base sm:text-xs placeholder:text-xs bg-white border border-forest-800/15 rounded-xl pl-8 pr-3 py-1.5 sm:py-2 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
           />
         </div>
         <button

@@ -34,11 +34,11 @@ export function UserNav() {
     return (
       <Link
         href="/login?next=/cart"
-        className="flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-xs font-bold rounded-full bg-white hover:bg-cream-50 border border-forest-800/20 text-forest-950 shadow-2xs hover:shadow-xs transition-all active:scale-95 group"
+        className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:pl-2.5 sm:pr-3 py-1.5 text-xs font-bold rounded-full bg-white hover:bg-cream-50 border border-forest-800/20 text-forest-950 shadow-2xs hover:shadow-xs transition-all active:scale-95 group whitespace-nowrap"
         title="Sign in with Google - Instant Access"
       >
         <GoogleIcon />
-        <span className="font-semibold text-xs text-forest-950">Sign In</span>
+        <span className="font-semibold text-[11px] sm:text-xs text-forest-950">Sign In</span>
         <span className="hidden lg:inline-flex text-[9px] bg-sage-100 text-forest-800 font-medium px-1.5 py-0.2 rounded-full border border-sage-200">
           ₹100 Off
         </span>
@@ -53,7 +53,7 @@ export function UserNav() {
     <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-cream-100/80 hover:bg-cream-200/80 border border-forest-800/15 text-forest-950 transition-all active:scale-95 text-xs font-semibold group shadow-2xs"
+        className="flex items-center gap-1.5 sm:gap-2 pl-1 pr-2 sm:pl-1.5 sm:pr-3 py-1 rounded-full bg-cream-100/80 hover:bg-cream-200/80 border border-forest-800/15 text-forest-950 transition-all active:scale-95 text-xs font-semibold group shadow-2xs"
         aria-label="User Account Menu"
       >
         {profile.avatarUrl ? (

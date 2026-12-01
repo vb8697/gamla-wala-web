@@ -180,24 +180,24 @@ function ProfileContent() {
       </nav>
 
       {/* Profile Header Hero Card */}
-      <div className="bg-white rounded-3xl border border-forest-800/15 p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
+      <div className="bg-white rounded-2xl sm:rounded-3xl border border-forest-800/15 p-4 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
+        <div className="flex items-center gap-3.5 sm:gap-4">
           {profile?.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={profile.avatarUrl}
               alt={profile.fullName}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-sage-200 shadow-md bg-cream-100"
+              className="w-14 h-14 sm:w-20 sm:h-20 rounded-full object-cover ring-4 ring-sage-200 shadow-md bg-cream-100 shrink-0"
             />
           ) : (
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-forest-900 text-cream-50 flex items-center justify-center text-xl sm:text-2xl font-bold ring-4 ring-sage-200 shadow-md">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-forest-900 text-cream-50 flex items-center justify-center text-xl sm:text-2xl font-bold ring-4 ring-sage-200 shadow-md shrink-0">
               {profile?.fullName?.charAt(0).toUpperCase() || 'P'}
             </div>
           )}
 
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-heading font-medium text-forest-950">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-3xl font-heading font-medium text-forest-950 truncate">
                 {profile?.fullName}
               </h1>
               {profile?.isDemo && (
@@ -206,10 +206,10 @@ function ProfileContent() {
                 </span>
               )}
             </div>
-            <p className="text-xs sm:text-sm text-forest-800/70 font-mono mt-0.5">
+            <p className="text-xs sm:text-sm text-forest-800/70 font-mono mt-0.5 truncate">
               {profile?.email} {profile?.phone ? `· ${profile.phone}` : ''}
             </p>
-            <div className="flex items-center gap-2 mt-2 text-xs text-forest-900/80 font-medium">
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-forest-900/80 font-medium">
               <span className="inline-flex items-center gap-1 text-sage-700 bg-sage-50 border border-sage-200 px-2.5 py-0.5 rounded-full">
                 <Leaf className="w-3 h-3 text-sage-600" /> Plant Parent Member
               </span>
@@ -254,14 +254,14 @@ function ProfileContent() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-forest-800/15 pb-2">
+      <div className="flex items-center gap-2 border-b border-forest-800/15 pb-2 overflow-x-auto no-scrollbar">
         <button
           type="button"
           onClick={() => {
             setActiveTab('profile');
             setIsFormOpen(false);
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
             activeTab === 'profile'
               ? 'bg-forest-900 text-cream-50 shadow-sm'
               : 'text-forest-900/70 hover:bg-cream-100'
@@ -276,7 +276,7 @@ function ProfileContent() {
           onClick={() => {
             setActiveTab('addresses');
           }}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all ${
+          className={`flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
             activeTab === 'addresses'
               ? 'bg-forest-900 text-cream-50 shadow-sm'
               : 'text-forest-900/70 hover:bg-cream-100'

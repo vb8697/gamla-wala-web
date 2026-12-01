@@ -47,9 +47,30 @@ export function Header() {
   // Search State
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [products, setProducts] = useState<Product[]>([]);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Close mobile menu and search popups on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setSearchOpen(false);
+    setMobileSearchOpen(false);
+  }, [pathname]);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   // Promo Coupon State
   const [copiedCoupon, setCopiedCoupon] = useState(false);
@@ -93,6 +114,9 @@ export function Header() {
       if (searchContainerRef.current && !searchContainerRef.current.contains(target)) {
         setSearchOpen(false);
       }
+      if (mobileSearchContainerRef.current && !mobileSearchContainerRef.current.contains(target)) {
+        setMobileSearchOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -112,6 +136,8 @@ export function Header() {
     e.preventDefault();
     if (searchQuery.trim()) {
       setSearchOpen(false);
+      setMobileSearchOpen(false);
+      setMobileMenuOpen(false);
       router.push(`/shop?q=${encodeURIComponent(searchQuery.trim())}`);
     }
   };
@@ -157,8 +183,8 @@ export function Header() {
       {/* ─────────────────────────────────────────────────────────────
           1. TOP BOTANICAL RIBBON (Status, Promo & City Hubs)
       ───────────────────────────────────────────────────────────── */}
-      <div className="bg-forest-900 text-cream-50 text-[11px] tracking-wide py-2 px-4 border-b border-forest-800/40 relative z-50">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div className="bg-forest-900 text-cream-50 text-[10px] sm:text-[11px] tracking-wide py-1.5 sm:py-2 px-3 sm:px-4 border-b border-forest-800/40 relative z-50">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Local delivery indicator */}
           <div className="hidden md:flex items-center gap-2 text-cream-200/90 font-medium">
             <span className="flex h-2 w-2 relative">
@@ -170,22 +196,22 @@ export function Header() {
           </div>
 
           {/* Center: Promo Banner & 1-Click Voucher */}
-          <div className="w-full md:w-auto flex items-center justify-center gap-2 font-medium">
-            <Sparkles className="w-3.5 h-3.5 text-sage-300 animate-pulse flex-shrink-0" />
-            <span>
-              <strong>Free delivery</strong> in {SITE.city} on orders above ₹499
+          <div className="w-full md:w-auto flex items-center justify-center gap-1.5 sm:gap-2 font-medium">
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-sage-300 animate-pulse flex-shrink-0" />
+            <span className="truncate">
+              <strong>Free 24h delivery</strong> in {SITE.city}
             </span>
-            <span className="hidden sm:inline text-cream-300/50">|</span>
+            <span className="text-cream-300/40">|</span>
             <span className="hidden sm:inline text-cream-200/90">Use code</span>
             <button
               onClick={handleCopyCoupon}
-              className="inline-flex items-center gap-1 bg-forest-800 hover:bg-forest-700 text-sage-200 hover:text-white px-2 py-0.5 rounded-full text-[10px] font-bold border border-forest-600/80 transition-all active:scale-95 shadow-2xs"
+              className="inline-flex items-center gap-1 bg-forest-800 hover:bg-forest-700 text-sage-200 hover:text-white px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border border-forest-600/80 transition-all active:scale-95 shadow-2xs shrink-0"
               title="Click to copy promo coupon code"
             >
               {copiedCoupon ? (
                 <>
                   <Check className="w-2.5 h-2.5 text-sage-300" />
-                  <span>COPIED! ✓</span>
+                  <span>COPIED!</span>
                 </>
               ) : (
                 <>
@@ -221,8 +247,8 @@ export function Header() {
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN BRAND & SEARCH COMMAND BAR
       ───────────────────────────────────────────────────────────── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-[72px] gap-3 sm:gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-14 sm:h-[72px] gap-2 sm:gap-6">
           {/* Brand Logo & Wordmark */}
           <Link
             href="/"
@@ -380,7 +406,7 @@ export function Header() {
           </div>
 
           {/* Right Action Suite */}
-          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             {/* Delivery city badge (Desktop Compact) */}
             <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-semibold text-forest-800 bg-cream-100/80 border border-forest-800/15 px-3 py-1.5 rounded-full">
               <MapPin className="w-3.5 h-3.5 text-sage-600" />
@@ -408,18 +434,18 @@ export function Header() {
             {/* Shopping Cart Pill Trigger */}
             <button
               onClick={() => setCartOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-forest-950 hover:bg-forest-900 text-cream-50 font-bold transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 group border border-forest-800/30"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-forest-950 hover:bg-forest-900 text-cream-50 font-bold transition-all duration-200 shadow-md hover:shadow-lg active:scale-95 group border border-forest-800/30"
               aria-label="View Shopping Cart"
             >
               <div className="relative">
                 <ShoppingBag className="w-4 h-4 text-cream-50 group-hover:scale-110 transition-transform" />
                 {itemCount > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-terracotta-500 text-white font-medium text-[10px] w-4 h-4 rounded-full flex items-center justify-center animate-bounce shadow-xs">
+                  <span className="absolute -top-2 -right-2 bg-terracotta-500 text-white font-medium text-[9px] sm:text-[10px] w-4 h-4 rounded-full flex items-center justify-center animate-bounce shadow-xs">
                     {itemCount}
                   </span>
                 )}
               </div>
-              <span className="text-xs font-semibold tracking-wide">
+              <span className="text-[11px] sm:text-xs font-semibold tracking-wide">
                 Cart
                 {pricing.totalPaise > 0 && (
                   <span className="hidden sm:inline font-mono ml-1 font-bold text-sage-200">
@@ -432,12 +458,127 @@ export function Header() {
             {/* Mobile Menu Toggle Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-forest-900 rounded-xl hover:bg-cream-100 transition-colors active:scale-95"
+              className="md:hidden p-1.5 text-forest-900 rounded-xl hover:bg-cream-100 transition-colors active:scale-95"
               aria-label="Toggle Navigation Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
+        </div>
+
+        {/* Mobile Instant Search Bar Row */}
+        <div className="md:hidden pb-2.5 relative" ref={mobileSearchContainerRef}>
+          <form onSubmit={handleSearchSubmit}>
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search plants, indoor greens, gamlas..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setMobileSearchOpen(true);
+                }}
+                onFocus={() => setMobileSearchOpen(true)}
+                className="w-full text-base bg-white border border-forest-800/15 focus:border-forest-700 rounded-full pl-9 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-forest-800/10 text-forest-950 placeholder:text-forest-900/45 placeholder:text-xs shadow-2xs"
+              />
+              <Search className="w-4 h-4 text-forest-700/60 absolute left-3 top-2.5 pointer-events-none" />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    setMobileSearchOpen(false);
+                  }}
+                  className="absolute right-2.5 top-2 p-0.5 text-forest-800/50 hover:text-forest-950 rounded-full"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </form>
+
+          {mobileSearchOpen && (
+            <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-2xl shadow-2xl border border-forest-900/15 py-2 z-50 text-left overflow-hidden max-h-[70vh] overflow-y-auto">
+              {searchResults.length > 0 ? (
+                <div>
+                  <div className="divide-y divide-forest-800/5">
+                    {searchResults.map((product) => {
+                      const minPrice =
+                        product.product_variants && product.product_variants.length > 0
+                          ? Math.min(...product.product_variants.map((v) => v.price_paise))
+                          : 29900;
+                      return (
+                        <Link
+                          key={product.id}
+                          href={`/products/${product.slug}`}
+                          onClick={() => setMobileSearchOpen(false)}
+                          className="flex items-center gap-3 px-3.5 py-2.5 active:bg-cream-50"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={
+                              product.product_images?.[0]?.storage_path ||
+                              'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=100&q=80'
+                            }
+                            alt={product.name}
+                            className="w-10 h-10 rounded-lg object-cover bg-cream-100 flex-shrink-0"
+                          />
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-xs font-bold text-forest-950 truncate">
+                              {product.name}
+                            </h4>
+                            <span className="text-[10px] text-forest-700/70">
+                              {product.categories?.name || 'Plant'}
+                            </span>
+                          </div>
+                          <span className="text-xs font-bold text-forest-950 shrink-0">
+                            {formatPaise(minPrice)}
+                          </span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  <div className="p-2 border-t border-forest-800/10 bg-cream-50/40 text-center">
+                    <Link
+                      href={`/shop?q=${encodeURIComponent(searchQuery.trim())}`}
+                      onClick={() => setMobileSearchOpen(false)}
+                      className="text-xs font-bold text-forest-800 inline-flex items-center gap-1"
+                    >
+                      <span>View all for &quot;{searchQuery}&quot;</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              ) : searchQuery.trim() ? (
+                <div className="p-4 text-center text-xs text-forest-900/60">
+                  No plants found for &quot;{searchQuery}&quot;
+                </div>
+              ) : (
+                <div className="p-3">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-forest-700 block mb-2">
+                    Popular Searches
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {trendingTags.map((tag) => (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery(tag);
+                          router.push(`/shop?q=${encodeURIComponent(tag)}`);
+                          setMobileSearchOpen(false);
+                        }}
+                        className="text-[11px] bg-cream-50 border border-forest-800/10 text-forest-900 px-2.5 py-1 rounded-full font-medium"
+                      >
+                        {tag}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -637,8 +778,14 @@ export function Header() {
           4. MOBILE SLIDE-OVER NAVIGATION DRAWER
       ───────────────────────────────────────────────────────────── */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-          <div className="w-5/6 max-w-sm bg-white h-full shadow-2xl flex flex-col p-4 overflow-y-auto animate-in slide-in-from-right duration-250">
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-[85vw] max-w-sm bg-white h-[100dvh] shadow-2xl flex flex-col p-4 overflow-y-auto animate-in slide-in-from-right duration-250"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Drawer Header */}
             <div className="flex items-center justify-between pb-3 border-b border-forest-800/10">
               <Link href="/" onClick={() => setMobileMenuOpen(false)}>
@@ -675,7 +822,7 @@ export function Header() {
                   placeholder="Search plants, gamlas..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full text-xs bg-cream-50 border border-forest-800/20 rounded-xl pl-9 pr-4 py-2.5 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
+                  className="w-full text-base placeholder:text-xs bg-cream-50 border border-forest-800/20 rounded-xl pl-9 pr-4 py-2 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800"
                 />
                 <Search className="w-4 h-4 text-forest-700/60 absolute left-3 top-3" />
               </div>
@@ -689,51 +836,67 @@ export function Header() {
               <Link
                 href="/shop"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 text-xs font-bold text-forest-950 hover:bg-cream-50 rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-bold text-forest-950 hover:bg-cream-50 rounded-xl transition-colors"
               >
                 <span>🌿 All Nursery Plants</span>
-                <ChevronRight className="w-3.5 h-3.5 text-forest-700/40" />
+                <ChevronRight className="w-4 h-4 text-forest-700/40" />
               </Link>
               <Link
                 href="/shop?category=indoor-plants"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
               >
                 <span>🪴 Indoor Plants</span>
-                <span className="text-[9px] font-bold text-forest-700 bg-cream-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-forest-700 bg-cream-100 px-2 py-0.5 rounded-full">
                   Low Light
                 </span>
               </Link>
               <Link
                 href="/shop?category=air-purifying"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
               >
                 <span>✨ Air Purifying Greens</span>
-                <span className="text-[9px] font-bold text-sage-800 bg-sage-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-sage-800 bg-sage-100 px-2 py-0.5 rounded-full">
                   NASA Rated
                 </span>
               </Link>
               <Link
+                href="/shop?category=outdoor-plants"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+              >
+                <span>🌸 Outdoor &amp; Flowering</span>
+                <ChevronRight className="w-4 h-4 text-forest-700/40" />
+              </Link>
+              <Link
+                href="/shop?category=succulents"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+              >
+                <span>🌵 Succulents &amp; Cacti</span>
+                <ChevronRight className="w-4 h-4 text-forest-700/40" />
+              </Link>
+              <Link
                 href="/shop?category=pots-planters"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-semibold text-forest-900 hover:bg-cream-50 rounded-xl transition-colors"
               >
                 <span>🏺 Handcrafted Gamlas &amp; Pots</span>
-                <span className="text-[9px] font-bold text-terracotta-700 bg-terracotta-100 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold text-terracotta-700 bg-terracotta-100 px-2 py-0.5 rounded-full">
                   Terracotta
                 </span>
               </Link>
               <Link
                 href="/plant-care"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-between px-3 py-2 text-xs font-bold text-sage-800 bg-sage-50/80 border border-sage-200/80 rounded-xl mt-2"
+                className="flex items-center justify-between px-3 py-2.5 text-sm font-bold text-sage-800 bg-sage-50/80 border border-sage-200/80 rounded-xl mt-2"
               >
                 <span className="flex items-center gap-1.5">
                   <Leaf className="w-4 h-4 text-sage-600" />
-                  <span>Free Plant Care Guides &amp; Doctor</span>
+                  <span>Free Plant Care Guides</span>
                 </span>
-                <span className="text-[9px] font-bold bg-sage-200 text-forest-950 px-1.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-bold bg-sage-200 text-forest-950 px-1.5 py-0.5 rounded-full">
                   Free
                 </span>
               </Link>

@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Fraunces } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/Header';
@@ -24,6 +24,12 @@ const fraunces = Fraunces({
   variable: '--font-poppins', // keeps the existing font-heading token name
   display: 'swap',
 });
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#1b4332',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

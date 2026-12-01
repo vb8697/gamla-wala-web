@@ -45,22 +45,22 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="space-y-20 md:space-y-28 pb-24">
+    <div className="space-y-12 sm:space-y-20 md:space-y-28 pb-16 sm:pb-24">
       {/* Hero */}
       <section className="relative overflow-hidden bg-cream-100">
         <div className="absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-sage-200/50 blur-3xl pointer-events-none" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-24 relative">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            <div className="lg:col-span-6 space-y-7 text-center lg:text-left">
-              <span className="inline-flex items-center gap-2 eyebrow">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 md:py-24 relative">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-center">
+            <div className="lg:col-span-6 space-y-4 sm:space-y-7 text-center lg:text-left">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 eyebrow">
                 <MapPin className="w-3.5 h-3.5" /> Now delivering in {SITE.city}, {SITE.state}
               </span>
-              <h1 className="text-5xl sm:text-6xl xl:text-7xl font-medium leading-[1.05] text-forest-950">
+              <h1 className="text-4xl sm:text-6xl xl:text-7xl font-medium leading-[1.06] text-forest-950">
                 Living green,
                 <br />
                 <em className="font-normal text-forest-700">delivered fresh.</em>
               </h1>
-              <p className="text-base sm:text-lg text-forest-900/70 max-w-md mx-auto lg:mx-0 leading-relaxed">
+              <p className="text-sm sm:text-lg text-forest-900/70 max-w-md mx-auto lg:mx-0 leading-relaxed">
                 Hand-picked indoor plants and handmade terracotta gamlas from our {SITE.city} nursery, at your door within 24 hours.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
@@ -69,15 +69,15 @@ export default async function HomePage() {
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
-              <ul className="flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 pt-4 text-sm text-forest-900/70">
-                <li className="flex items-center gap-2"><Truck className="w-4 h-4 text-forest-700" /> 24h delivery</li>
-                <li className="flex items-center gap-2"><Wallet className="w-4 h-4 text-forest-700" /> Cash on delivery</li>
-                <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-forest-700" /> 7-day guarantee</li>
+              <ul className="flex flex-wrap justify-center lg:justify-start gap-x-4 sm:gap-x-6 gap-y-2 pt-2 sm:pt-4 text-xs sm:text-sm text-forest-900/70">
+                <li className="flex items-center gap-1.5 sm:gap-2"><Truck className="w-4 h-4 text-forest-700" /> 24h delivery</li>
+                <li className="flex items-center gap-1.5 sm:gap-2"><Wallet className="w-4 h-4 text-forest-700" /> Cash on delivery</li>
+                <li className="flex items-center gap-1.5 sm:gap-2"><ShieldCheck className="w-4 h-4 text-forest-700" /> 7-day guarantee</li>
               </ul>
             </div>
 
             <div className="lg:col-span-6 relative">
-              <div className="relative max-w-md mx-auto lg:max-w-none lg:ml-auto lg:w-[88%]">
+              <div className="relative max-w-xs sm:max-w-md mx-auto lg:max-w-none lg:ml-auto lg:w-[88%]">
                 <div className="aspect-[4/5] rounded-t-[999px] rounded-b-3xl overflow-hidden bg-sage-100 shadow-2xl shadow-forest-900/15">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -86,13 +86,13 @@ export default async function HomePage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
-                <div className="absolute -left-2 sm:-left-8 bottom-10 bg-white rounded-2xl shadow-xl p-4 flex items-center gap-3 border border-forest-900/5">
-                  <div className="w-10 h-10 rounded-full bg-sage-100 flex items-center justify-center">
-                    <Sprout className="w-5 h-5 text-forest-700" />
+                <div className="absolute left-3 sm:-left-8 bottom-4 sm:bottom-10 bg-white/95 backdrop-blur-sm rounded-2xl shadow-xl p-3 sm:p-4 flex items-center gap-2.5 sm:gap-3 border border-forest-900/5">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-sage-100 flex items-center justify-center shrink-0">
+                    <Sprout className="w-4 h-4 sm:w-5 sm:h-5 text-forest-700" />
                   </div>
                   <div>
-                    <p className="text-sm font-heading font-medium text-forest-950 leading-tight">Monstera Deliciosa</p>
-                    <p className="text-xs text-forest-900/60">Comes in a handmade gamla</p>
+                    <p className="text-xs sm:text-sm font-heading font-medium text-forest-950 leading-tight">Monstera Deliciosa</p>
+                    <p className="text-[11px] sm:text-xs text-forest-900/60">Comes in a handmade gamla</p>
                   </div>
                 </div>
               </div>
@@ -103,20 +103,20 @@ export default async function HomePage() {
 
       {/* Botanical Categories Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div className="flex items-end justify-between mb-5 sm:mb-8 gap-3">
           <div>
-            <span className="eyebrow block mb-2">
+            <span className="eyebrow block mb-1 sm:mb-2">
               Curated Collections
             </span>
-            <h2 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950">
+            <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950">
               Plants &amp; pots, sold separately
             </h2>
           </div>
           <Link
             href="/shop"
-            className="text-xs font-bold text-forest-800 hover:text-forest-600 flex items-center gap-1 group"
+            className="text-xs font-bold text-forest-800 hover:text-forest-600 flex items-center gap-1 group whitespace-nowrap shrink-0"
           >
-            Browse everything <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            Browse all <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
@@ -125,7 +125,7 @@ export default async function HomePage() {
             <Link
               key={cat.slug}
               href={`/shop?category=${cat.slug}`}
-              className="group relative rounded-[28px] overflow-hidden bg-white shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col aspect-[3/4]"
+              className="group relative rounded-2xl sm:rounded-[28px] overflow-hidden bg-white shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col aspect-[3/4]"
             >
               <div className="relative flex-1 overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -135,11 +135,11 @@ export default async function HomePage() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-forest-950/90 via-forest-950/20 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-cream-50">
-                  <h3 className="font-heading font-bold text-lg leading-tight mb-1 group-hover:text-sage-300 transition-colors">
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 text-cream-50">
+                  <h3 className="font-heading font-bold text-sm sm:text-lg leading-tight mb-0.5 sm:mb-1 group-hover:text-sage-300 transition-colors">
                     {cat.name}
                   </h3>
-                  <p className="text-xs text-cream-200/80 line-clamp-1">{cat.description}</p>
+                  <p className="text-[11px] sm:text-xs text-cream-200/80 line-clamp-1">{cat.description}</p>
                 </div>
               </div>
             </Link>
@@ -149,20 +149,20 @@ export default async function HomePage() {
 
       {/* Best Sellers Botanical Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div className="flex items-end justify-between mb-5 sm:mb-8 gap-3">
           <div>
-            <span className="eyebrow block mb-2">
+            <span className="eyebrow block mb-1 sm:mb-2">
               Popular in {SITE.city}
             </span>
-            <h2 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950">
+            <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950">
               Best Sellers
             </h2>
           </div>
           <Link
             href="/shop"
-            className="text-xs font-bold text-forest-800 hover:text-forest-600 flex items-center gap-1 group"
+            className="text-xs font-bold text-forest-800 hover:text-forest-600 flex items-center gap-1 group whitespace-nowrap shrink-0"
           >
-            View Complete Catalog <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            View Catalog <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
 
@@ -175,24 +175,24 @@ export default async function HomePage() {
 
       {/* How it works */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <span className="eyebrow block mb-2">Simple &amp; local</span>
-          <h2 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950">How ordering works</h2>
+        <div className="text-center mb-6 sm:mb-10">
+          <span className="eyebrow block mb-1.5 sm:mb-2">Simple &amp; local</span>
+          <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950">How ordering works</h2>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
           {[
             { icon: Sprout, title: 'Pick your plants', text: 'Browse the shop and add your favourites to the cart.' },
             { icon: PackageCheck, title: 'We pack it fresh', text: 'Each plant is checked and packed carefully at our nursery.' },
-            { icon: Truck, title: `Delivered in ${SITE.city}`, text: PRIMARY_AREA.deliveryLabel + '. Free above ₹499.' },
+            { icon: Truck, title: `Delivered in ${SITE.city}`, text: PRIMARY_AREA.deliveryLabel + '. Free local delivery.' },
             { icon: Wallet, title: 'Pay your way', text: 'UPI, card or cash on delivery.' },
           ].map((step, i) => (
-            <div key={step.title} className="bg-white rounded-3xl border border-forest-900/5 shadow-sm p-7 relative">
-              <span className="absolute top-4 right-5 text-3xl font-heading font-medium text-forest-800/10">{i + 1}</span>
-              <div className="w-11 h-11 rounded-xl bg-sage-100 text-forest-800 flex items-center justify-center mb-4">
-                <step.icon className="w-5 h-5" />
+            <div key={step.title} className="bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm p-4 sm:p-7 relative">
+              <span className="absolute top-3 right-3.5 sm:top-4 sm:right-5 text-xl sm:text-3xl font-heading font-medium text-forest-800/10">{i + 1}</span>
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-sage-100 text-forest-800 flex items-center justify-center mb-3 sm:mb-4">
+                <step.icon className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <h3 className="font-heading font-bold text-base text-forest-950 mb-1">{step.title}</h3>
-              <p className="text-sm text-forest-900/70 leading-relaxed">{step.text}</p>
+              <h3 className="font-heading font-bold text-sm sm:text-base text-forest-950 mb-1">{step.title}</h3>
+              <p className="text-xs sm:text-sm text-forest-900/70 leading-relaxed">{step.text}</p>
             </div>
           ))}
         </div>
@@ -200,22 +200,22 @@ export default async function HomePage() {
 
       {/* GamlaWala Nursery Assurance */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-forest-900 text-cream-50 rounded-[32px] p-8 sm:p-14 lg:p-20 relative overflow-hidden shadow-2xl">
+        <div className="bg-forest-900 text-cream-50 rounded-3xl sm:rounded-[32px] p-6 sm:p-14 lg:p-20 relative overflow-hidden shadow-2xl">
           <div className="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-forest-800/40 blur-3xl pointer-events-none" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
-            <div className="lg:col-span-8 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center relative z-10">
+            <div className="lg:col-span-8 space-y-4 sm:space-y-6">
               <span className="text-xs font-bold uppercase tracking-widest text-sage-400">
                 The GamlaWala Difference
               </span>
-              <h2 className="text-3xl sm:text-4xl font-medium font-heading text-white">
+              <h2 className="text-2xl sm:text-4xl font-medium font-heading text-white">
                 Why {SITE.city} Chooses GamlaWala
               </h2>
               <p className="text-sm sm:text-base text-cream-200/80 leading-relaxed">
                 We are local, so your plant travels hours, not days. No long courier journeys and no transit shock. Every plant is potted in a healthy organic soil mix and delivered by us, and if anything arrives unhealthy within 7 days we replace it.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 sm:pt-2">
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-lg bg-forest-800 flex items-center justify-center text-sage-400 flex-shrink-0">
                     <Sun className="w-4 h-4" />
@@ -237,10 +237,10 @@ export default async function HomePage() {
                 </div>
               </div>
 
-              <div className="pt-4">
+              <div className="pt-2 sm:pt-4">
                 <Link
                   href="/shop"
-                  className="inline-flex items-center gap-2 bg-cream-50 hover:bg-cream-100 text-forest-950 font-bold px-6 py-3.5 rounded-xl text-xs transition-colors shadow-md"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 bg-cream-50 hover:bg-cream-100 text-forest-950 font-bold px-6 py-3.5 rounded-xl text-xs transition-colors shadow-md"
                 >
                   Shop Nursery Plants <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -248,12 +248,12 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-4 flex items-center justify-center">
-              <div className="p-6 rounded-3xl bg-forest-950/60 border border-forest-800/80 backdrop-blur-md shadow-2xl flex flex-col items-center text-center gap-3">
-                <div className="w-16 h-16 rounded-full bg-forest-800 flex items-center justify-center text-sage-300">
-                  <ShieldCheck className="w-8 h-8" />
+              <div className="w-full sm:w-auto p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-forest-950/60 border border-forest-800/80 backdrop-blur-md shadow-2xl flex flex-col items-center text-center gap-2.5 sm:gap-3">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-forest-800 flex items-center justify-center text-sage-300">
+                  <ShieldCheck className="w-7 h-7 sm:w-8 sm:h-8" />
                 </div>
                 <span className="text-sm font-semibold text-sage-300">7-Day Plant Guarantee</span>
-                <p className="text-xs text-cream-200/60 max-w-[200px]">
+                <p className="text-xs text-cream-200/60 max-w-[220px]">
                   Message us a photo within 7 days and we&apos;ll replace plants that arrive unhealthy.
                 </p>
               </div>
@@ -264,7 +264,7 @@ export default async function HomePage() {
 
       {/* FAQ */}
       <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-        <h2 className="text-3xl sm:text-4xl font-medium font-heading text-forest-950 text-center mb-8">Common questions</h2>
+        <h2 className="text-2xl sm:text-4xl font-medium font-heading text-forest-950 text-center mb-6 sm:mb-8">Common questions</h2>
         <div className="space-y-3">
           {[
             { q: `Which areas of ${SITE.city} do you deliver to?`, a: `We deliver across ${SITE.city}. Enter your PIN code on any product page to confirm. ` },
@@ -273,12 +273,12 @@ export default async function HomePage() {
             { q: 'What if my plant arrives damaged?', a: 'Send us a photo within 7 days and we will replace it free of charge.' },
             { q: 'I am new to plants. What should I buy?', a: 'Start with a Snake Plant or Money Plant. They are hard to kill and need very little light. ' },
           ].map((item) => (
-            <details key={item.q} className="group bg-white rounded-3xl border border-forest-900/5 shadow-sm px-5 py-4 open:shadow-md">
+            <details key={item.q} className="group bg-white rounded-2xl sm:rounded-3xl border border-forest-900/5 shadow-sm px-4 sm:px-5 py-3.5 sm:py-4 open:shadow-md">
               <summary className="cursor-pointer list-none flex items-center justify-between gap-4 font-heading font-semibold text-sm text-forest-950">
                 {item.q}
-                <span className="text-forest-700 transition-transform group-open:rotate-45 text-xl leading-none">+</span>
+                <span className="text-forest-700 transition-transform group-open:rotate-45 text-xl leading-none shrink-0">+</span>
               </summary>
-              <p className="mt-3 text-sm text-forest-900/70 leading-relaxed">{item.a}</p>
+              <p className="mt-2.5 text-xs sm:text-sm text-forest-900/70 leading-relaxed">{item.a}</p>
             </details>
           ))}
         </div>

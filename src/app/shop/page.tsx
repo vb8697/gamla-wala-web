@@ -77,22 +77,22 @@ export default async function ShopPage({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-10">
       {/* Header Banner */}
-      <div className="mb-8 border-b border-forest-800/10 pb-6">
-        <span className="eyebrow block mb-2">
+      <div className="mb-5 sm:mb-8 border-b border-forest-800/10 pb-4 sm:pb-6">
+        <span className="eyebrow block mb-1.5 sm:mb-2">
           Shop · Delivered in {SITE.city}
         </span>
-        <h1 className="text-3xl font-medium font-heading text-forest-950">
+        <h1 className="text-2xl sm:text-3xl font-medium font-heading text-forest-950">
           Plants & Pots
         </h1>
         <p className="text-xs sm:text-sm text-forest-900/70 mt-1 max-w-xl">
-          Fresh from our nursery to your door within 24 hours. Free delivery above ₹499.
+          Fresh from our nursery to your door within 24 hours.
         </p>
       </div>
 
       {/* Plants / Pots switch */}
-      <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-2 mb-3 sm:mb-4 overflow-x-auto no-scrollbar">
         {[{ label: 'All', href: '/shop', active: !currentType }, ...(Object.keys(CATALOG_GROUPS) as ProductType[]).map((t) => ({
           label: CATALOG_GROUPS[t].label,
           href: `/shop?type=${t}`,
@@ -101,7 +101,7 @@ export default async function ShopPage({
           <Link
             key={t.label}
             href={t.href}
-            className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
+            className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
               t.active ? 'bg-forest-900 text-cream-50' : 'bg-white border border-forest-900/15 text-forest-900 hover:border-forest-700'
             }`}
           >
@@ -112,14 +112,14 @@ export default async function ShopPage({
 
       {/* Sub-categories */}
       {subCategories.length > 1 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-4 no-scrollbar">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-3 mb-3 no-scrollbar">
           {[{ slug: '', label: 'All' }, ...subCategories].map((c) => {
             const active = (currentCategory || '') === c.slug;
             return (
               <Link
                 key={c.slug}
                 href={c.slug ? `/shop?type=${currentType}&category=${c.slug}` : `/shop?type=${currentType}`}
-                className={`text-sm px-4 py-1.5 rounded-full whitespace-nowrap transition-all ${
+                className={`text-xs sm:text-sm px-3.5 sm:px-4 py-1.5 rounded-full whitespace-nowrap shrink-0 transition-all ${
                   active ? 'bg-sage-200 text-forest-950 font-semibold' : 'text-forest-900/70 hover:bg-sage-100'
                 }`}
               >
@@ -130,18 +130,18 @@ export default async function ShopPage({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 mb-6 text-xs text-forest-900/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-5 sm:mb-6 text-xs text-forest-900/70">
         <span>
           {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
           {searchQuery ? <> for &ldquo;{params?.q}&rdquo;</> : null}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           <span className="hidden sm:inline">Sort:</span>
           {sorts.map((o) => (
             <Link
               key={o.value}
               href={sortHref(o.value)}
-              className={`px-3 py-1.5 rounded-full border transition-colors ${
+              className={`px-3 py-1.5 rounded-full border transition-colors whitespace-nowrap shrink-0 ${
                 (params?.sort || '') === o.value
                   ? 'bg-forest-900 text-cream-50 border-forest-900'
                   : 'bg-white border-forest-800/15 hover:border-forest-600'
