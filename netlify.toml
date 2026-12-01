@@ -7,6 +7,7 @@
   NPM_FLAGS = "--include=dev"
   NEXT_PUBLIC_SUPABASE_URL = "https://bfxktbtobusflbvbiotb.supabase.co"
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_85D2M33SYckSQtlO--tEFQ_VSpxOjGO"
+  NEXT_PUBLIC_SITE_URL = "https://gamlawala.co.in"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
