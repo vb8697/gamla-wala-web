@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Sun, Droplet, Check, ShoppingBag, ZoomIn, Heart } from 'lucide-react';
 import { Product, formatPaise } from '@/types/database';
 import { useCart } from '@/features/cart/cart-context';
 import { useWishlist } from '@/features/wishlist/wishlist-context';
 import { ImageLightboxModal } from '@/components/ImageLightboxModal';
-import { resolveProductImageUrl, DEFAULT_PLANT_IMAGE } from '@/lib/images';
+import { resolveProductImageUrl, DEFAULT_PLANT_IMAGE, isOptimizableImage } from '@/lib/images';
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
@@ -81,12 +82,14 @@ export function ProductCard({ product }: { product: Product }) {
 
       {/* Product Image Frame */}
       <Link href={`/products/${product.slug}`} className="relative aspect-[4/5] overflow-hidden bg-cream-100 block">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={currentImageSrc}
           alt={product.name}
+          fill
+          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 23vw"
+          unoptimized={!isOptimizableImage(currentImageSrc)}
           onError={() => setCurrentImageSrc(DEFAULT_PLANT_IMAGE)}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+          className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
         />
 
         {/* Badges Overlay */}
@@ -137,7 +140,7 @@ export function ProductCard({ product }: { product: Product }) {
             {product.rating && (
               <span className="text-[10px] sm:text-[11px] font-bold text-amber-900 flex items-center gap-0.5 bg-amber-50 border border-amber-200/60 px-1.5 py-0.5 rounded-md shrink-0">
                 ★ {product.rating}{' '}
-                <span className="hidden sm:inline text-[10px] text-forest-800/60 font-normal">
+                <span className="hidden sm:inline text-[10px] text-forest-800/80 font-normal">
                   ({product.review_count})
                 </span>
               </span>
@@ -149,7 +152,7 @@ export function ProductCard({ product }: { product: Product }) {
               {product.name}
             </h3>
             {product.botanical_name && (
-              <p className="text-[10px] sm:text-[11px] italic text-forest-800/60 line-clamp-1 mt-0.5">
+              <p className="text-[10px] sm:text-[11px] italic text-forest-800/80 line-clamp-1 mt-0.5">
                 {product.botanical_name}
               </p>
             )}
@@ -200,12 +203,12 @@ export function ProductCard({ product }: { product: Product }) {
                 {formatPaise(activeVariant.price_paise)}
               </span>
               {activeVariant.compare_at_price_paise && (
-                <span className="text-[11px] sm:text-xs text-forest-900/40 line-through">
+                <span className="text-[11px] sm:text-xs text-forest-900/65 line-through">
                   {formatPaise(activeVariant.compare_at_price_paise)}
                 </span>
               )}
             </div>
-            <span className="hidden sm:block text-[10px] text-sage-600 font-medium">
+            <span className="hidden sm:block text-[10px] text-forest-800 font-medium">
               Inclusive of all taxes
             </span>
           </div>

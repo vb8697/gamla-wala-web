@@ -1,0 +1,139 @@
+.admin-root {
+  @apply bg-canvas text-ink-900 antialiased font-sans text-[14px] leading-relaxed min-h-screen;
+}
+
+.admin-root h1,
+.admin-root h2,
+.admin-root h3 {
+  @apply font-heading tracking-tight text-ink-900;
+}
+
+.admin-root input[type='checkbox'] {
+  @apply h-4 w-4 rounded border-line text-brand-700 focus:ring-brand-500/40 cursor-pointer;
+}
+
+.admin-root .card {
+  @apply bg-white rounded-2xl border border-line shadow-card;
+}
+
+.admin-root .card-pad {
+  @apply p-5 sm:p-6;
+}
+
+.admin-root .section-title {
+  @apply font-heading text-[17px] font-semibold text-ink-900;
+}
+
+.admin-root .btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 text-[13px] font-semibold
+    transition-all duration-150 active:scale-[.98] disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap;
+}
+
+.admin-root .btn-sm {
+  @apply h-8 px-3 text-xs rounded-lg;
+}
+
+.admin-root .btn-primary {
+  @apply bg-brand-800 text-white shadow-[0_1px_0_rgba(255,255,255,0.12)_inset,0_6px_14px_-6px_rgba(16,64,47,0.6)] hover:bg-brand-700 py-0;
+}
+
+.admin-root .btn-gold {
+  @apply bg-gold-400 text-brand-950 hover:bg-gold-300 shadow-[0_6px_14px_-6px_rgba(191,140,46,0.7)];
+}
+
+.admin-root .btn-secondary {
+  @apply bg-white text-ink-800 border border-line hover:bg-canvas hover:border-ink-300;
+}
+
+.admin-root .btn-ghost {
+  @apply text-ink-600 border-0 rounded-xl px-4 py-0 hover:bg-black/5 hover:text-ink-900;
+}
+
+.admin-root .btn-danger {
+  @apply bg-rose-600 text-white hover:bg-rose-700;
+}
+
+.admin-root .icon-btn {
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-600 transition-colors hover:bg-black/5 hover:text-ink-900;
+}
+
+.admin-root .label {
+  @apply block text-xs font-semibold text-ink-700 mb-1.5;
+}
+
+.admin-root .hint {
+  @apply mt-1.5 text-[11.5px] text-ink-500;
+}
+
+.admin-root .field-error {
+  @apply mt-1.5 text-[11.5px] font-medium text-rose-600;
+}
+
+.admin-root .input {
+  @apply w-full h-10 rounded-xl border border-line bg-white px-3.5 text-[13px] text-ink-900
+    placeholder:text-ink-400 transition-shadow focus:border-brand-500 focus:shadow-ring focus:outline-none;
+}
+
+.admin-root textarea.input {
+  @apply h-auto py-2.5 leading-relaxed;
+}
+
+.admin-root select.input {
+  @apply appearance-none pr-9 bg-no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7a70' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+}
+
+.admin-root .input-error {
+  @apply border-rose-400 bg-rose-50/40;
+}
+
+.admin-root .table-wrap {
+  @apply overflow-x-auto;
+}
+
+.admin-root .tbl {
+  @apply w-full text-left text-[13px];
+}
+
+.admin-root .tbl thead th {
+  @apply sticky top-0 bg-canvas/70 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-500 whitespace-nowrap;
+}
+
+.admin-root .tbl tbody tr {
+  @apply border-t border-line transition-colors hover:bg-brand-50/40;
+}
+
+.admin-root .tbl tbody td {
+  @apply px-4 py-3 align-middle;
+}
+
+.admin-root .chip {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-semibold border;
+}
+
+.admin-root .tab {
+  @apply inline-flex items-center gap-2 h-9 px-3.5 rounded-lg text-[13px] font-semibold text-ink-500 hover:text-ink-900 transition-colors;
+}
+
+.admin-root .tab-active {
+  @apply bg-white text-brand-800 shadow-card;
+}
+
+.admin-root .bg-hero {
+  background:
+    radial-gradient(1200px 400px at 90% -20%, rgba(211, 168, 67, 0.22), transparent 60%),
+    radial-gradient(800px 380px at 0% 120%, rgba(79, 181, 133, 0.28), transparent 60%),
+    linear-gradient(135deg, #0a261c 0%, #10402f 55%, #186245 100%);
+}
+
+.admin-root .bg-sidebar {
+  background:
+    radial-gradient(500px 260px at 0% 0%, rgba(79, 181, 133, 0.14), transparent 70%),
+    linear-gradient(180deg, #0a261c 0%, #08201a 100%);
+}
+
+.admin-root .bg-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+}

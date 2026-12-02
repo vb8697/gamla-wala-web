@@ -34,15 +34,40 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
+  const flowId = searchParams.get("sb_flow_id");
   const oauthError = searchParams.get("error_description") || searchParams.get("error");
-  const next = sanitizeNextPath(searchParams.get("next"));
+  const cookieReturn = (() => {
+    try {
+      const raw = request.cookies.get("gw_admin_auth_return")?.value;
+      if (raw) {
+        const parsed = JSON.parse(decodeURIComponent(raw));
+        if (typeof parsed?.next === "string" && parsed.next.startsWith("/") && !parsed.next.startsWith("//")) {
+          return parsed.next;
+        }
+      }
+      const nextCookie = request.cookies.get("gw_auth_next")?.value;
+      if (nextCookie) {
+        const decoded = decodeURIComponent(nextCookie);
+        if (decoded.startsWith("/") && !decoded.startsWith("//")) {
+          return decoded;
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  })();
+  const next = sanitizeNextPath(searchParams.get("next") || cookieReturn);
   const publicOrigin = resolvePublicOrigin(request);
+  const errorRedirectPath = next.startsWith("/admin") ? "/admin" : "/login";
 
   if (oauthError) {
-    const loginUrl = new URL("/login", publicOrigin);
-    loginUrl.searchParams.set("next", next);
-    loginUrl.searchParams.set("auth_error", oauthError);
-    return NextResponse.redirect(loginUrl);
+    const errorUrl = new URL(errorRedirectPath, publicOrigin);
+    if (errorRedirectPath === "/login") {
+      errorUrl.searchParams.set("next", next);
+    }
+    errorUrl.searchParams.set("auth_error", oauthError);
+    return NextResponse.redirect(errorUrl);
   }
 
   if (code) {
@@ -66,20 +91,51 @@ export async function GET(request: NextRequest) {
       }
     );
 
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data: exchangeData, error } = await supabase.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined);
     if (!error) {
+      if (next.startsWith("/admin")) {
+        const { data: isAdmin, error: adminErr } = await supabase.rpc("is_admin");
+        if (adminErr || isAdmin !== true) {
+          const deniedEmail = exchangeData.user?.email;
+          await supabase.auth.signOut({ scope: "local" });
+          const deniedUrl = new URL("/admin", publicOrigin);
+          deniedUrl.searchParams.set(
+            "auth_error",
+            deniedEmail
+              ? `Access denied: ${deniedEmail} is not an authorized admin account.`
+              : "Access denied: only authorized admin accounts can sign in here."
+          );
+          const deniedResponse = NextResponse.redirect(deniedUrl);
+          response.cookies.getAll().forEach((cookie) => {
+            deniedResponse.cookies.set(cookie.name, cookie.value, cookie);
+          });
+          deniedResponse.cookies.set("gw_admin_auth_return", "", { path: "/", maxAge: 0 });
+          deniedResponse.cookies.set("gw_auth_next", "", { path: "/", maxAge: 0 });
+          return deniedResponse;
+        }
+      }
+
+      response.cookies.set("gw_admin_auth_return", "", { path: "/", maxAge: 0 });
+      response.cookies.set("gw_auth_next", "", { path: "/", maxAge: 0 });
       return response;
     }
 
     console.error("Supabase code exchange error:", error);
-    const loginUrl = new URL("/login", publicOrigin);
-    loginUrl.searchParams.set("next", next);
-    loginUrl.searchParams.set("auth_error", error.message);
-    return NextResponse.redirect(loginUrl);
+    const friendlyError = /pkce code verifier not found/i.test(error.message)
+      ? `${error.message} Make sure you start and finish sign-in on the same domain (${publicOrigin}) with cookies enabled, and that ${publicOrigin}/auth/callback is listed in Supabase Redirect URLs.`
+      : error.message;
+    const errorUrl = new URL(errorRedirectPath, publicOrigin);
+    if (errorRedirectPath === "/login") {
+      errorUrl.searchParams.set("next", next);
+    }
+    errorUrl.searchParams.set("auth_error", friendlyError);
+    return NextResponse.redirect(errorUrl);
   }
 
-  const loginUrl = new URL("/login", publicOrigin);
-  loginUrl.searchParams.set("next", next);
-  loginUrl.searchParams.set("auth_error", "Missing OAuth authorization code.");
-  return NextResponse.redirect(loginUrl);
+  const errorUrl = new URL(errorRedirectPath, publicOrigin);
+  if (errorRedirectPath === "/login") {
+    errorUrl.searchParams.set("next", next);
+  }
+  errorUrl.searchParams.set("auth_error", "Missing OAuth authorization code.");
+  return NextResponse.redirect(errorUrl);
 }

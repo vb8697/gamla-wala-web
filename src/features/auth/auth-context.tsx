@@ -17,6 +17,7 @@ interface AuthContextType {
   user: User | null;
   profile: PlantParentProfile | null;
   session: Session | null;
+  isAdmin: boolean;
   isLoading: boolean;
   error: string | null;
   clearError: () => void;
@@ -34,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<PlantParentProfile | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,6 +60,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isDemo: false,
     };
   }, []);
+
+  // Check whether the currently signed-in user has admin role
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+    (async () => {
+      try {
+        const { data: adm, error: admErr } = await supabase.rpc('is_admin');
+        if (active) setIsAdmin(!admErr && adm === true);
+      } catch {
+        if (active) setIsAdmin(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [user, supabase]);
 
   // Initialize and listen to Supabase Auth State
   useEffect(() => {
@@ -147,10 +169,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const origin = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000';
+      const safeNext =
+        redirectPath && redirectPath.startsWith('/') && !redirectPath.startsWith('//')
+          ? redirectPath
+          : '/cart';
       if (typeof document !== 'undefined') {
-        document.cookie = 'gw_admin_auth_return=; path=/; max-age=0; SameSite=Lax';
+        const secureAttr = window.location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = `gw_admin_auth_return=; path=/; max-age=0; SameSite=Lax${secureAttr}`;
+        document.cookie = `gw_auth_next=${encodeURIComponent(safeNext)}; path=/; max-age=600; SameSite=Lax${secureAttr}`;
       }
-      const redirectTo = `${origin}/auth/callback?next=${encodeURIComponent(redirectPath || '/cart')}`;
+      // Keep redirectTo query-free so exact `/auth/callback` allowlist entries in Supabase always match
+      const redirectTo = `${origin}/auth/callback`;
 
       const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -279,6 +308,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         session,
+        isAdmin,
         isLoading,
         error,
         clearError,

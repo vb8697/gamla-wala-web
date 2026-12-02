@@ -2,9 +2,7 @@ import React, { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Inter, Fraunces } from 'next/font/google';
 import './globals.css';
-import { Header } from '@/components/Header';
-import { Footer } from '@/components/Footer';
-import { CartDrawer } from '@/components/CartDrawer';
+import { StorefrontChrome } from '@/components/StorefrontChrome';
 import { RouteProgressBar } from '@/components/RouteProgressBar';
 import { SITE } from '@/config/site';
 import { CartProvider } from '@/features/cart/cart-context';
@@ -161,10 +159,7 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <Header />
-              <CartDrawer />
-              <main className="flex-1">{children}</main>
-              <Footer />
+              <StorefrontChrome>{children}</StorefrontChrome>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

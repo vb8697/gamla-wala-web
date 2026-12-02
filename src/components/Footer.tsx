@@ -15,8 +15,8 @@ export function Footer() {
               <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-xs sm:text-sm text-white">Transit-Safe Packaging</h4>
-              <p className="text-[11px] sm:text-xs text-cream-200/60">Protective cardboard</p>
+              <p className="font-semibold text-xs sm:text-sm text-white">Transit-Safe Packaging</p>
+              <p className="text-[11px] sm:text-xs text-cream-100/85">Protective cardboard</p>
             </div>
           </div>
 
@@ -25,8 +25,8 @@ export function Footer() {
               <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-xs sm:text-sm text-white">7-Day Guarantee</h4>
-              <p className="text-[11px] sm:text-xs text-cream-200/60">Free replacement</p>
+              <p className="font-semibold text-xs sm:text-sm text-white">7-Day Guarantee</p>
+              <p className="text-[11px] sm:text-xs text-cream-100/85">Free replacement</p>
             </div>
           </div>
 
@@ -35,8 +35,8 @@ export function Footer() {
               <Leaf className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-xs sm:text-sm text-white">Nursery Fresh</h4>
-              <p className="text-[11px] sm:text-xs text-cream-200/60">Handpicked daily</p>
+              <p className="font-semibold text-xs sm:text-sm text-white">Nursery Fresh</p>
+              <p className="text-[11px] sm:text-xs text-cream-100/85">Handpicked daily</p>
             </div>
           </div>
 
@@ -45,8 +45,8 @@ export function Footer() {
               <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h4 className="font-semibold text-xs sm:text-sm text-white">Local Delivery &amp; COD</h4>
-              <p className="text-[11px] sm:text-xs text-cream-200/60">In {SITE.city}, {SITE.state}</p>
+              <p className="font-semibold text-xs sm:text-sm text-white">Local Delivery &amp; COD</p>
+              <p className="text-[11px] sm:text-xs text-cream-100/85">In {SITE.city}, {SITE.state}</p>
             </div>
           </div>
         </div>
@@ -57,12 +57,12 @@ export function Footer() {
             <div className="mb-4">
               <GamlaWalaLogo variant="inverted" size="md" />
             </div>
-            <p className="text-xs text-cream-200/70 leading-relaxed mb-4">
+            <p className="text-xs text-cream-100/85 leading-relaxed mb-4">
               GamlaWala brings fresh, nursery-grown plants to homes in {SITE.city}.
               From sacred Tulsi and air-filtering Snake Plants to handcrafted earthen gamlas,
               our mission is: <strong className="text-sage-300">Har Ghar Hariyali</strong>.
             </p>
-            <div className="text-xs text-cream-200/60 space-y-1">
+            <div className="text-xs text-cream-100/85 space-y-1">
               <p className="flex items-center gap-2">
                 <MapPin className="w-3.5 h-3.5 text-sage-400" /> {SITE.address}
               </p>
@@ -79,10 +79,10 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-4">
               Shop
-            </h4>
-            <ul className="space-y-2 text-xs text-cream-200/70">
+            </h3>
+            <ul className="space-y-2 text-xs text-cream-100/85">
               <li><Link href="/shop?type=plants" className="hover:text-white transition-colors">All Plants</Link></li>
               <li><Link href="/shop?type=plants&category=indoor-plants" className="hover:text-white transition-colors">Indoor Plants</Link></li>
               <li><Link href="/shop?type=plants&category=outdoor-plants" className="hover:text-white transition-colors">Outdoor &amp; Balcony</Link></li>
@@ -93,10 +93,10 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-4">
               Plant Care & Help
-            </h4>
-            <ul className="space-y-2 text-xs text-cream-200/70">
+            </h3>
+            <ul className="space-y-2 text-xs text-cream-100/85">
               <li><Link href="/plant-care" className="hover:text-white transition-colors">Watering & Sunlight Guide</Link></li>
               <li><Link href="/plant-care" className="hover:text-white transition-colors">Repotting & Soil Mix Tips</Link></li>
               <li><Link href="/plant-care" className="hover:text-white transition-colors">Organic Neem Pest Control</Link></li>
@@ -106,10 +106,10 @@ export function Footer() {
           </div>
 
           <div className="col-span-2 md:col-span-1">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-3 sm:mb-4">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-sage-300 mb-3 sm:mb-4">
               Delivery Area
-            </h4>
-            <p className="text-xs text-cream-200/70 mb-3">
+            </h3>
+            <p className="text-xs text-cream-100/85 mb-3">
               We currently deliver across {SITE.city}. Other cities are coming soon — message us and
               we&apos;ll let you know when we reach yours.
             </p>
@@ -122,13 +122,13 @@ export function Footer() {
               Notify me for my city
             </a>
             {SITE.gstin && (
-              <p className="text-[10px] text-cream-200/50 mt-3">GSTIN: {SITE.gstin}</p>
+              <p className="text-[10px] text-cream-100/80 mt-3">GSTIN: {SITE.gstin}</p>
             )}
           </div>
         </div>
 
         {/* Copyright & Official Seal */}
-        <div className="pt-8 border-t border-forest-900 text-xs text-cream-200/50 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div className="pt-8 border-t border-forest-900 text-xs text-cream-100/80 flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <GamlaWalaSeal className="w-14 h-14 flex-shrink-0" />
             <div>
@@ -136,7 +136,12 @@ export function Footer() {
               <p>© {new Date().getFullYear()} GamlaWala. All rights reserved.</p>
             </div>
           </div>
-          <p className="text-sage-400 font-medium tracking-wider uppercase text-xs">Har Ghar Hariyali 🌱</p>
+          <div className="flex items-center gap-4">
+            <Link href="/admin" className="text-xs font-semibold text-sage-300 hover:text-white underline-offset-4 hover:underline">
+              Admin Panel
+            </Link>
+            <p className="text-sage-400 font-medium tracking-wider uppercase text-xs">Har Ghar Hariyali 🌱</p>
+          </div>
         </div>
       </div>
     </footer>

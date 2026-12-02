@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/features/auth/auth-context';
-import { User, LogOut, Package, Leaf, ChevronDown, CheckCircle2, Sparkles, Heart, MapPin } from 'lucide-react';
+import { User, LogOut, Package, Leaf, ChevronDown, CheckCircle2, Sparkles, MapPin, ShieldCheck } from 'lucide-react';
 
 const GoogleIcon = () => (
   <svg className="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24">
@@ -15,7 +15,7 @@ const GoogleIcon = () => (
 );
 
 export function UserNav() {
-  const { profile, signOut } = useAuth();
+  const { profile, isAdmin, signOut } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -91,12 +91,25 @@ export function UserNav() {
             <p className="text-xs text-forest-800/60 truncate">{profile.email}</p>
             <div className="mt-2 inline-flex items-center gap-1 text-[10px] bg-forest-50 border border-forest-200 text-forest-700 px-2 py-0.5 rounded-full font-bold">
               <Leaf className="w-2.5 h-2.5 text-sage-600" />
-              Verified Plant Parent 🌱
+              {isAdmin ? 'Verified Admin' : 'Verified Plant Parent 🌱'}
             </div>
           </div>
 
           {/* Navigation Links */}
           <div className="py-1">
+            {isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setDropdownOpen(false)}
+                className="mx-2 mb-1 flex items-center justify-between gap-2 rounded-xl bg-forest-900 px-3 py-2 text-xs font-bold text-cream-50 hover:bg-forest-800 transition-colors"
+              >
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-sage-300" />
+                  <span>Open Admin Panel</span>
+                </span>
+                <span className="rounded-full bg-sage-400/20 px-1.5 py-0.5 text-[9px] text-sage-200">Studio</span>
+              </Link>
+            )}
             <Link
               href="/profile"
               onClick={() => setDropdownOpen(false)}

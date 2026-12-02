@@ -28,7 +28,20 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/features/cart/cart-context';
 import { useWishlist } from '@/features/wishlist/wishlist-context';
-import { formatPaise, Product } from '@/types/database';
+import { useAuth } from '@/features/auth/auth-context';
+import { formatPaise } from '@/types/database';
+
+interface SearchCatalogItem {
+  id: string;
+  name: string;
+  slug: string;
+  botanical_name?: string | null;
+  categories?: { name: string; slug: string } | null;
+  tags?: string[] | null;
+  rating?: number | null;
+  minPricePaise: number;
+  thumbUrl: string;
+}
 import { GamlaWalaLogo } from '@/components/brand/GamlaWalaLogo';
 import { UserNav } from '@/components/UserNav';
 import { SITE, PRIMARY_AREA, whatsappLink } from '@/config/site';
@@ -38,6 +51,7 @@ export function Header() {
   const pathname = usePathname();
   const { itemCount, setIsOpen: setCartOpen, pricing } = useCart();
   const { wishlistCount } = useWishlist();
+  const { isAdmin } = useAuth();
 
   // Navigation & Drawer States
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -48,7 +62,8 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<SearchCatalogItem[]>([]);
+  const searchCatalogLoadedRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const mobileSearchContainerRef = useRef<HTMLDivElement>(null);
@@ -75,16 +90,20 @@ export function Header() {
   // Promo Coupon State
   const [copiedCoupon, setCopiedCoupon] = useState(false);
 
-  // Prefetch Catalog Once for Instant Latency-Free Search
-  useEffect(() => {
-    fetch('/api/products')
+  // Lazy-fetch compact search catalog only when user opens or types in search
+  const ensureSearchCatalog = useCallback(() => {
+    if (searchCatalogLoadedRef.current) return;
+    searchCatalogLoadedRef.current = true;
+    fetch('/api/products?mode=search')
       .then((res) => res.json())
       .then((data) => {
         if (data?.success && Array.isArray(data.data)) {
           setProducts(data.data);
         }
       })
-      .catch((err) => console.warn('Product search prefetch error:', err));
+      .catch(() => {
+        searchCatalogLoadedRef.current = false;
+      });
   }, []);
 
   // Global Keyboard Shortcut: Cmd+K or Ctrl+K or / to Focus Search
@@ -92,10 +111,12 @@ export function Header() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
+        ensureSearchCatalog();
         searchInputRef.current?.focus();
         setSearchOpen(true);
       } else if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
         e.preventDefault();
+        ensureSearchCatalog();
         searchInputRef.current?.focus();
         setSearchOpen(true);
       } else if (e.key === 'Escape') {
@@ -105,7 +126,7 @@ export function Header() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [ensureSearchCatalog]);
 
   // Close Popups on Outside Click
   useEffect(() => {
@@ -268,10 +289,14 @@ export function Header() {
                   placeholder="Search botanical plants, terracotta gamlas..."
                   value={searchQuery}
                   onChange={(e) => {
+                    ensureSearchCatalog();
                     setSearchQuery(e.target.value);
                     setSearchOpen(true);
                   }}
-                  onFocus={() => setSearchOpen(true)}
+                  onFocus={() => {
+                    ensureSearchCatalog();
+                    setSearchOpen(true);
+                  }}
                   className="w-full text-xs bg-cream-50/90 hover:bg-cream-100/70 border border-forest-800/20 focus:border-forest-700 focus:bg-white rounded-full pl-9 pr-14 py-2.5 focus:outline-none focus:ring-2 focus:ring-forest-800/10 text-forest-950 placeholder:text-forest-900/50 transition-all shadow-2xs"
                 />
                 <Search className="w-4 h-4 text-forest-700/60 absolute left-3 top-3 pointer-events-none" />
@@ -307,10 +332,6 @@ export function Header() {
                     </div>
                     <div className="divide-y divide-forest-800/5">
                       {searchResults.map((product) => {
-                        const minPrice =
-                          product.product_variants && product.product_variants.length > 0
-                            ? Math.min(...product.product_variants.map((v) => v.price_paise))
-                            : 29900;
                         return (
                           <Link
                             key={product.id}
@@ -320,34 +341,33 @@ export function Header() {
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
-                              src={
-                                product.product_images?.[0]?.storage_path ||
-                                'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=100&q=80'
-                              }
+                              src={product.thumbUrl}
                               alt={product.name}
+                              width={44}
+                              height={44}
                               className="w-11 h-11 rounded-xl object-cover bg-cream-100 flex-shrink-0 border border-forest-800/10 group-hover:scale-105 transition-transform"
                             />
                             <div className="flex-1 min-w-0">
-                              <h4 className="text-xs font-bold text-forest-950 truncate group-hover:text-forest-700">
+                              <p className="text-xs font-bold text-forest-950 truncate group-hover:text-forest-700">
                                 {product.name}
-                              </h4>
-                              <p className="text-[11px] text-forest-600/80 italic truncate font-serif">
+                              </p>
+                              <p className="text-[11px] text-forest-700/80 italic truncate font-serif">
                                 {product.botanical_name || 'Botanical Species'}
                               </p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[9px] font-bold bg-sage-100 text-forest-800 px-1.5 py-0.2 rounded-full">
                                   {product.categories?.name || 'Plant'}
                                 </span>
-                                <span className="text-[10px] text-sage-700 font-semibold">
+                                <span className="text-[10px] text-forest-800 font-semibold">
                                   ★ {product.rating || '4.9'}
                                 </span>
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
                               <span className="text-xs font-bold text-forest-950 block">
-                                {formatPaise(minPrice)}
+                                {formatPaise(product.minPricePaise)}
                               </span>
-                              <span className="text-[9px] text-forest-600/70 font-medium">
+                              <span className="text-[9px] text-forest-700 font-medium">
                                 In Stock
                               </span>
                             </div>
@@ -407,6 +427,17 @@ export function Header() {
 
           {/* Right Action Suite */}
           <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-forest-900 hover:bg-forest-800 text-cream-50 px-3 py-1.5 text-xs font-bold shadow-sm transition-colors"
+                title="Open Nursery Admin Panel"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-sage-300" />
+                <span>Admin Panel</span>
+              </Link>
+            )}
+
             {/* Delivery city badge (Desktop Compact) */}
             <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-semibold text-forest-800 bg-cream-100/80 border border-forest-800/15 px-3 py-1.5 rounded-full">
               <MapPin className="w-3.5 h-3.5 text-sage-600" />
@@ -475,10 +506,14 @@ export function Header() {
                 placeholder="Search plants, indoor greens, gamlas..."
                 value={searchQuery}
                 onChange={(e) => {
+                  ensureSearchCatalog();
                   setSearchQuery(e.target.value);
                   setMobileSearchOpen(true);
                 }}
-                onFocus={() => setMobileSearchOpen(true)}
+                onFocus={() => {
+                  ensureSearchCatalog();
+                  setMobileSearchOpen(true);
+                }}
                 className="w-full text-base bg-white border border-forest-800/15 focus:border-forest-700 rounded-full pl-9 pr-9 py-1.5 focus:outline-none focus:ring-2 focus:ring-forest-800/10 text-forest-950 placeholder:text-forest-900/45 placeholder:text-xs shadow-2xs"
               />
               <Search className="w-4 h-4 text-forest-700/60 absolute left-3 top-2.5 pointer-events-none" />
@@ -504,10 +539,6 @@ export function Header() {
                 <div>
                   <div className="divide-y divide-forest-800/5">
                     {searchResults.map((product) => {
-                      const minPrice =
-                        product.product_variants && product.product_variants.length > 0
-                          ? Math.min(...product.product_variants.map((v) => v.price_paise))
-                          : 29900;
                       return (
                         <Link
                           key={product.id}
@@ -517,23 +548,22 @@ export function Header() {
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={
-                              product.product_images?.[0]?.storage_path ||
-                              'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=100&q=80'
-                            }
+                            src={product.thumbUrl}
                             alt={product.name}
+                            width={40}
+                            height={40}
                             className="w-10 h-10 rounded-lg object-cover bg-cream-100 flex-shrink-0"
                           />
                           <div className="flex-1 min-w-0">
-                            <h4 className="text-xs font-bold text-forest-950 truncate">
+                            <p className="text-xs font-bold text-forest-950 truncate">
                               {product.name}
-                            </h4>
-                            <span className="text-[10px] text-forest-700/70">
+                            </p>
+                            <span className="text-[10px] text-forest-800/75">
                               {product.categories?.name || 'Plant'}
                             </span>
                           </div>
                           <span className="text-xs font-bold text-forest-950 shrink-0">
-                            {formatPaise(minPrice)}
+                            {formatPaise(product.minPricePaise)}
                           </span>
                         </Link>
                       );
@@ -683,9 +713,9 @@ export function Header() {
                         <span className="text-[10px] font-bold text-terracotta-600 uppercase tracking-wider block">
                           Featured Plant
                         </span>
-                        <h5 className="text-xs font-bold text-forest-950 truncate group-hover/feat:text-forest-700">
+                        <p className="text-xs font-bold text-forest-950 truncate group-hover/feat:text-forest-700">
                           Monstera Deliciosa
-                        </h5>
+                        </p>
                         <p className="text-[11px] text-forest-700/80 font-semibold">From ₹899</p>
                       </div>
                     </Link>
@@ -916,6 +946,19 @@ export function Header() {
                 <span>📦 My Orders &amp; Live Status</span>
                 <ChevronRight className="w-4 h-4 text-forest-700/40" />
               </Link>
+              {isAdmin && (
+                <Link
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-between px-3 py-2.5 text-sm font-bold text-cream-50 bg-forest-900 hover:bg-forest-800 rounded-xl transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-sage-300" />
+                    <span>Open Admin Panel</span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-sage-300" />
+                </Link>
+              )}
               <Link
                 href="/plant-care"
                 onClick={() => setMobileMenuOpen(false)}

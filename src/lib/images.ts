@@ -33,3 +33,23 @@ export function resolveProductImageUrl(path?: string | null): string {
   return `${supabaseUrl}/storage/v1/object/public/product-images/${clean}`;
 }
 
+/**
+ * Returns true when Next.js Image Optimization can safely process the URL
+ * according to remotePatterns in next.config.mjs (relative paths, Unsplash, Supabase).
+ */
+export function isOptimizableImage(url: string): boolean {
+  if (!url) return false;
+  if (url.startsWith('/')) return true;
+  if (url.startsWith('data:')) return false;
+
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === 'https:' &&
+      (parsed.hostname === 'images.unsplash.com' || parsed.hostname.endsWith('.supabase.co'))
+    );
+  } catch {
+    return false;
+  }
+}
+

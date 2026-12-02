@@ -34,7 +34,29 @@ export const createClient = async (request: NextRequest) => {
   );
 
   // Refresh auth session
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Strictly protect /admin routes on the server before any page/RSC runs
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    let isAdmin = false;
+    if (user) {
+      const { data } = await supabase.rpc("is_admin");
+      isAdmin = data === true;
+    }
+
+    if (!isAdmin && request.nextUrl.pathname !== "/admin") {
+      const adminGateUrl = request.nextUrl.clone();
+      adminGateUrl.pathname = "/admin";
+      adminGateUrl.search = "";
+      const redirectResponse = NextResponse.redirect(adminGateUrl);
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResponse.cookies.set(cookie.name, cookie.value);
+      });
+      return redirectResponse;
+    }
+  }
 
   return supabaseResponse;
 };
