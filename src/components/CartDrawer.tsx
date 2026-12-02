@@ -1,12 +1,26 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, Sparkles, Tag, Check, Clock, Lock } from 'lucide-react';
+import {
+  X,
+  Trash2,
+  Plus,
+  Minus,
+  ShoppingBag,
+  ArrowRight,
+  Sparkles,
+  Tag,
+  Check,
+  Clock,
+  Lock,
+  ChevronDown,
+} from 'lucide-react';
 import { useCart } from '@/features/cart/cart-context';
 import { useAuth } from '@/features/auth/auth-context';
 import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 import { formatPaise } from '@/types/database';
+import { DEFAULT_PLANT_IMAGE, resolveProductImageUrl } from '@/lib/images';
 
 export function CartDrawer() {
   const { profile } = useAuth();
@@ -28,7 +42,19 @@ export function CartDrawer() {
 
   const [couponInput, setCouponInput] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [holdingLoading, setHoldingLoading] = useState(false);
+
+  // Prevent background page scroll while mobile sheet / drawer is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -51,6 +77,7 @@ export function CartDrawer() {
       setCouponError(res.error || 'Invalid coupon');
     } else {
       setCouponInput('');
+      setPromoOpen(false);
     }
   };
 
@@ -61,89 +88,100 @@ export function CartDrawer() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label="Shopping cart">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-forest-950/60 backdrop-blur-sm transition-opacity"
         onClick={() => setIsOpen(false)}
       />
 
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-6 sm:pl-10">
-        <div className="w-screen max-w-md h-[100dvh] bg-white shadow-2xl flex flex-col">
+      {/* Mobile bottom sheet / Desktop right slide-over */}
+      <div className="fixed inset-0 flex items-end justify-center sm:items-stretch sm:justify-end pointer-events-none">
+        <div className="pointer-events-auto w-full sm:max-w-md max-h-[90dvh] sm:max-h-none sm:h-[100dvh] bg-white rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden">
+          {/* Mobile sheet drag indicator */}
+          <div className="pt-2.5 pb-0.5 bg-cream-50 flex justify-center sm:hidden">
+            <span className="h-1 w-10 rounded-full bg-forest-900/15" />
+          </div>
+
           {/* Header */}
-          <div className="p-4 sm:p-5 border-b border-forest-800/10 flex items-center justify-between bg-cream-50">
-            <div className="flex items-center gap-2">
-              <ShoppingBag className="w-5 h-5 text-forest-800" />
-              <h2 className="font-heading font-bold text-base sm:text-lg text-forest-950">
-                Your Botanical Cart ({itemCount})
-              </h2>
+          <div className="px-4 py-3 sm:p-5 border-b border-forest-800/10 flex items-center justify-between bg-cream-50">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-forest-900 text-cream-50 flex items-center justify-center shrink-0 sm:w-9 sm:h-9">
+                <ShoppingBag className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="font-heading font-bold text-base sm:text-lg text-forest-950 truncate">
+                  Your Cart ({itemCount})
+                </h2>
+                {items.length > 0 && (
+                  <p className="text-[11px] text-forest-800/70 sm:hidden">
+                    {pricing.isFreeShipping
+                      ? 'Free local delivery unlocked'
+                      : `${formatPaise(FREE_SHIPPING_THRESHOLD_PAISE - pricing.subtotalPaise)} away from free delivery`}
+                  </p>
+                )}
+              </div>
             </div>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-2 text-forest-700 hover:text-forest-950 rounded-full hover:bg-cream-200"
+              className="p-2 text-forest-700 hover:text-forest-950 rounded-full hover:bg-cream-200 transition-colors shrink-0"
               aria-label="Close cart"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          {/* 15-Minute Botanical Hold Banner */}
-          {isHoldingStock ? (
-            <div className="bg-amber-50 border-b border-amber-200 text-amber-950 px-5 py-2.5 text-xs flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-amber-700 animate-pulse" />
-                <span>
-                  Nursery Stock Locked: <strong>{String(holdMinutes).padStart(2, '0')}:{String(holdSeconds).padStart(2, '0')}</strong>
-                </span>
+          {/* Compact Stock Hold & Free Shipping Strip */}
+          {items.length > 0 && (
+            <div className="bg-forest-900 text-cream-50 px-4 sm:px-5 py-2 sm:py-2.5 text-xs space-y-2 border-b border-forest-800">
+              {/* Progress Bar */}
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  {pricing.isFreeShipping ? (
+                    <span className="flex items-center gap-1.5 text-sage-300 font-medium">
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      FREE Local Delivery unlocked!
+                    </span>
+                  ) : (
+                    <span className="text-cream-100">
+                      Add <strong>{formatPaise(FREE_SHIPPING_THRESHOLD_PAISE - pricing.subtotalPaise)}</strong> for <strong>FREE Delivery</strong>
+                    </span>
+                  )}
+
+                  {isHoldingStock ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-300/20 border border-amber-300/30 px-2 py-0.5 text-[10px] font-bold text-amber-200 shrink-0">
+                      <Clock className="w-3 h-3 animate-pulse" />
+                      {String(holdMinutes).padStart(2, '0')}:{String(holdSeconds).padStart(2, '0')}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleAcquireHold}
+                      disabled={holdingLoading}
+                      className="inline-flex items-center gap-1 rounded-full bg-sage-500 hover:bg-sage-400 text-forest-950 font-bold text-[10px] px-2.5 py-0.5 transition-colors shrink-0 disabled:opacity-60"
+                    >
+                      <Lock className="w-2.5 h-2.5" />
+                      {holdingLoading ? 'Locking...' : 'Reserve 15m'}
+                    </button>
+                  )}
+                </div>
+
+                {!pricing.isFreeShipping && (
+                  <div className="mt-1.5 w-full bg-forest-950/80 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="bg-sage-400 h-1.5 rounded-full transition-all duration-500"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                )}
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2 py-0.5 rounded-full">
-                15-Min Live Hold 🌱
-              </span>
             </div>
-          ) : (
-            items.length > 0 && (
-              <div className="bg-forest-950 text-cream-100 px-5 py-2 text-xs flex items-center justify-between">
-                <span className="text-cream-200/80 text-[11px]">
-                  Lock nursery stock for 15 mins
-                </span>
-                <button
-                  onClick={handleAcquireHold}
-                  disabled={holdingLoading}
-                  className="bg-sage-500 hover:bg-sage-400 text-forest-950 font-bold text-[10px] px-2.5 py-1 rounded-md transition-colors flex items-center gap-1"
-                >
-                  <Lock className="w-3 h-3" />
-                  {holdingLoading ? 'Locking...' : 'Lock Stock'}
-                </button>
-              </div>
-            )
           )}
 
-          {/* Free Shipping Progress Bar */}
-          <div className="bg-forest-900 text-cream-50 px-4 sm:px-5 py-2.5 sm:py-3 text-xs">
-            {pricing.isFreeShipping ? (
-              <div className="flex items-center gap-2 text-sage-300 font-medium">
-                <Sparkles className="w-4 h-4 shrink-0" />
-                <span>You’ve unlocked <strong>FREE Local Delivery</strong>!</span>
-              </div>
-            ) : (
-              <div>
-                <p className="mb-1.5 text-cream-200">
-                  Add <strong>{formatPaise(FREE_SHIPPING_THRESHOLD_PAISE - pricing.subtotalPaise)}</strong> more for <strong>FREE Delivery</strong>
-                </p>
-                <div className="w-full bg-forest-950/80 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-sage-400 h-1.5 rounded-full transition-all duration-500"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Items List */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 divide-y divide-forest-800/10">
+          <div className="flex-1 overflow-y-auto px-4 py-2 sm:p-5 divide-y divide-forest-800/10">
             {items.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-forest-900/60">
+              <div className="h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6 text-forest-900/60">
                 <div className="w-16 h-16 rounded-full bg-cream-100 flex items-center justify-center mb-4 text-forest-800/30">
                   <ShoppingBag className="w-8 h-8" />
                 </div>
@@ -161,147 +199,154 @@ export function CartDrawer() {
                 </button>
               </div>
             ) : (
-              items.map((item) => (
-                <div key={item.id} className="py-3.5 sm:py-4 flex gap-3 sm:gap-4 items-start sm:items-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={
-                      item.product.product_images?.[0]?.storage_path ||
-                      'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&w=200&q=80'
-                    }
-                    alt={item.product.name}
-                    className="w-16 h-16 rounded-xl object-cover bg-cream-100 flex-shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h4 className="font-heading font-semibold text-sm text-forest-950 truncate">
-                          {item.product.name}
-                        </h4>
-                        <p className="text-xs text-sage-600 font-medium truncate">
-                          {item.variant.variant_name}
-                          {item.variant.pot_size ? ` (${item.variant.pot_size})` : ''}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="text-terracotta-500/70 hover:text-terracotta-700 p-1 shrink-0 sm:hidden"
-                        aria-label="Remove item"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <div className="flex items-center justify-between gap-2 mt-2 sm:mt-1">
-                      <div className="text-xs font-bold text-forest-900">
-                        {formatPaise(item.variant.price_paise)}
-                      </div>
-                      <div className="flex items-center border border-forest-800/20 rounded-lg overflow-hidden bg-cream-50 sm:hidden">
+              items.map((item) => {
+                const imgSrc = resolveProductImageUrl(item.product.product_images?.[0]?.storage_path);
+                const lineTotal = item.variant.price_paise * item.quantity;
+                return (
+                  <div key={item.id} className="py-3 sm:py-4 flex gap-3 sm:gap-3.5 items-start">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={imgSrc}
+                      alt={item.product.name}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = DEFAULT_PLANT_IMAGE;
+                      }}
+                      className="w-[72px] h-[72px] sm:w-16 sm:h-16 rounded-2xl object-cover bg-cream-100 border border-forest-900/5 shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="font-heading font-semibold text-sm text-forest-950 line-clamp-2 sm:truncate leading-snug">
+                            {item.product.name}
+                          </h4>
+                          <p className="text-[11px] sm:text-xs text-forest-800/70 font-medium truncate mt-0.5">
+                            {item.variant.variant_name}
+                            {item.variant.pot_size ? ` · ${item.variant.pot_size}` : ''}
+                          </p>
+                        </div>
                         <button
-                          onClick={() => updateQuantity(item.id, -1)}
-                          className="p-1.5 hover:bg-cream-200 text-forest-900"
-                          aria-label="Decrease quantity"
+                          onClick={() => removeItem(item.id)}
+                          className="text-forest-800/45 hover:text-terracotta-700 p-1.5 -mr-1.5 -mt-1 shrink-0 rounded-lg hover:bg-terracotta-50 transition-colors"
+                          aria-label={`Remove ${item.product.name}`}
                         >
-                          <Minus className="w-3 h-3" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
-                        <span className="px-2 text-xs font-bold text-forest-950 min-w-[20px] text-center">
-                          {item.quantity}
-                        </span>
-                        <button
-                          onClick={() => updateQuantity(item.id, 1)}
-                          className="p-1.5 hover:bg-cream-200 text-forest-900"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="w-3 h-3" />
-                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mt-2.5">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-sm font-bold text-forest-950">
+                            {formatPaise(lineTotal)}
+                          </span>
+                          {item.quantity > 1 && (
+                            <span className="text-[10px] text-forest-800/60">
+                              ({formatPaise(item.variant.price_paise)} each)
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="inline-flex items-center border border-forest-800/20 rounded-xl overflow-hidden bg-cream-50">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.id, -1)}
+                            className="h-8 w-8 flex items-center justify-center hover:bg-cream-200 active:bg-cream-300 text-forest-900 transition-colors"
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="px-2 text-xs font-bold text-forest-950 min-w-[24px] text-center">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.id, 1)}
+                            className="h-8 w-8 flex items-center justify-center hover:bg-cream-200 active:bg-cream-300 text-forest-900 transition-colors"
+                            aria-label="Increase quantity"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-
-                  {/* Desktop Quantity Stepper */}
-                  <div className="hidden sm:flex items-center border border-forest-800/20 rounded-lg overflow-hidden bg-cream-50">
-                    <button
-                      onClick={() => updateQuantity(item.id, -1)}
-                      className="p-1.5 hover:bg-cream-200 text-forest-900"
-                      aria-label="Decrease quantity"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="px-2 text-xs font-bold text-forest-950 min-w-[20px] text-center">
-                      {item.quantity}
-                    </span>
-                    <button
-                      onClick={() => updateQuantity(item.id, 1)}
-                      className="p-1.5 hover:bg-cream-200 text-forest-900"
-                      aria-label="Increase quantity"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-
-                  {/* Desktop Remove Item */}
-                  <button
-                    onClick={() => removeItem(item.id)}
-                    className="hidden sm:block text-terracotta-500/70 hover:text-terracotta-700 p-1"
-                    aria-label="Remove item"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
           {/* Footer Checkout Summary */}
           {items.length > 0 && (
-            <div className="p-4 sm:p-5 border-t border-forest-800/10 bg-cream-50 space-y-3">
-              {/* Coupon Form */}
+            <div className="px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 border-t border-forest-800/10 bg-cream-50 space-y-2.5 sm:space-y-3">
+              {/* Coupon Area */}
               {appliedCoupon ? (
-                <div className="flex items-center justify-between text-xs text-sage-700 bg-sage-50 px-3 py-2 rounded-lg border border-sage-200 font-medium">
+                <div className="flex items-center justify-between text-xs text-forest-900 bg-sage-100/70 px-3 py-2 rounded-xl border border-forest-700/15 font-medium">
                   <span className="flex items-center gap-1.5">
-                    <Check className="w-3.5 h-3.5 text-sage-600" />
-                    <span>Coupon <strong>{appliedCoupon.code}</strong> applied</span>
+                    <Check className="w-3.5 h-3.5 text-forest-700" />
+                    <span>
+                      Coupon <strong>{appliedCoupon.code}</strong> (-{formatPaise(pricing.discountPaise)})
+                    </span>
                   </span>
                   <button
+                    type="button"
                     onClick={removeCoupon}
-                    className="text-[11px] text-terracotta-600 font-bold hover:underline ml-2"
+                    className="text-[11px] text-terracotta-700 font-bold hover:underline ml-2"
                   >
                     Remove
                   </button>
                 </div>
-              ) : (
+              ) : promoOpen ? (
                 <form onSubmit={handleApplyCoupon} className="space-y-1">
                   <div className="flex gap-2">
                     <div className="relative flex-1">
-                      <Tag className="w-3.5 h-3.5 text-forest-700/50 absolute left-3 top-3" />
+                      <Tag className="w-3.5 h-3.5 text-forest-700/50 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
-                        placeholder="Promo code (HARGHAR100, GREEN10)"
+                        placeholder="HARGHAR100 or GREEN10"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value)}
-                        className="w-full text-base sm:text-xs placeholder:text-xs bg-white border border-forest-800/15 rounded-lg pl-8 pr-3 py-1.5 sm:py-2 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800 uppercase"
+                        className="w-full text-base sm:text-xs placeholder:text-xs bg-white border border-forest-800/15 rounded-xl pl-8 pr-3 py-2 text-forest-950 focus:outline-none focus:ring-1 focus:ring-forest-800 uppercase"
                       />
                     </div>
                     <button
                       type="submit"
-                      className="bg-forest-800 hover:bg-forest-900 text-cream-50 text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
+                      className="bg-forest-800 hover:bg-forest-900 text-cream-50 text-xs font-semibold px-3.5 py-2 rounded-xl transition-colors"
                     >
                       Apply
                     </button>
                   </div>
                   {couponError && (
-                    <p className="text-[10px] text-terracotta-600 font-medium">{couponError}</p>
+                    <p className="text-[11px] text-terracotta-700 font-medium">{couponError}</p>
                   )}
                 </form>
+              ) : (
+                <div className="flex items-center justify-between text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setPromoOpen(true)}
+                    className="inline-flex items-center gap-1.5 font-semibold text-forest-800 hover:text-forest-950"
+                  >
+                    <Tag className="w-3.5 h-3.5 text-terracotta-700" />
+                    <span>Have a promo code?</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDetailsOpen((d) => !d)}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-forest-800/75 hover:text-forest-950 sm:hidden"
+                  >
+                    <span>Price details</span>
+                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${detailsOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
               )}
 
-              {/* Subtotal, GST, & Totals Breakdown */}
-              <div className="space-y-1.5 text-xs text-forest-900/80 pt-1">
+              {/* Totals Breakdown (always visible on desktop, expandable on mobile) */}
+              <div className={`${detailsOpen ? 'block' : 'hidden sm:block'} space-y-1 text-xs text-forest-900/80 pt-1`}>
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className="font-semibold text-forest-950">{formatPaise(pricing.subtotalPaise)}</span>
                 </div>
                 {pricing.discountPaise > 0 && (
-                  <div className="flex justify-between text-terracotta-600 font-medium">
+                  <div className="flex justify-between text-terracotta-700 font-medium">
                     <span>Discount ({appliedCoupon?.code})</span>
                     <span>-{formatPaise(pricing.discountPaise)}</span>
                   </div>
@@ -314,30 +359,37 @@ export function CartDrawer() {
                   <span>Transit-Safe Shipping</span>
                   <span>
                     {pricing.isFreeShipping ? (
-                      <strong className="text-sage-600">FREE</strong>
+                      <strong className="text-forest-700">FREE</strong>
                     ) : (
                       formatPaise(pricing.shippingPaise)
                     )}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm font-bold text-forest-950 pt-2 border-t border-forest-800/10">
-                  <span>Final Total</span>
-                  <span className="text-base text-forest-900 font-heading">{formatPaise(pricing.totalPaise)}</span>
-                </div>
               </div>
 
-              {/* Checkout Action */}
+              {/* Sticky Total + Primary CTA */}
+              <div className="flex items-center justify-between pt-2 border-t border-forest-800/10">
+                <div>
+                  <span className="block text-[11px] text-forest-800/70 font-medium">Total (incl. GST)</span>
+                  <span className="text-lg font-bold text-forest-950 font-heading">{formatPaise(pricing.totalPaise)}</span>
+                </div>
+                <span className="text-[11px] font-semibold text-forest-800 bg-sage-100 px-2.5 py-1 rounded-full">
+                  {pricing.isFreeShipping ? 'Free Delivery' : `+${formatPaise(pricing.shippingPaise)} shipping`}
+                </span>
+              </div>
+
               <Link
                 href="/cart"
                 onClick={() => setIsOpen(false)}
-                className="w-full bg-forest-900 hover:bg-forest-800 text-cream-50 font-medium py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg text-sm"
+                className="w-full bg-forest-900 hover:bg-forest-800 active:scale-[0.99] text-cream-50 font-semibold py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all shadow-md hover:shadow-lg text-sm"
               >
-                Proceed to Checkout <ArrowRight className="w-4 h-4" />
+                <span>Proceed to Checkout</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
 
               {/* Express Google Sign-in */}
               {!profile ? (
-                <div className="pt-2">
+                <div className="pt-0.5">
                   <GoogleSignInButton
                     variant="full"
                     redirectPath="/cart"
@@ -345,9 +397,9 @@ export function CartDrawer() {
                   />
                 </div>
               ) : (
-                <div className="text-center pt-1">
-                  <span className="text-[11px] text-forest-700/80 font-medium">
-                    Signed in as <strong className="text-forest-900">{profile.fullName}</strong>
+                <div className="text-center">
+                  <span className="text-[11px] text-forest-800/75 font-medium">
+                    Signed in as <strong className="text-forest-950">{profile.fullName}</strong>
                   </span>
                 </div>
               )}

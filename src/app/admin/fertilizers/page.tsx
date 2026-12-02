@@ -107,7 +107,7 @@ export default function FertilizersPage() {
                     </div>
                     <div className="p-4">
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">{p.fertilizerType}</p>
-                      <Link href={`/fertilizers/${p.id}/edit`} className="mt-1 block font-heading text-base font-semibold hover:text-brand-700">{p.name}</Link>
+                      <Link href={`/admin/fertilizers/${p.id}/edit`} className="mt-1 block font-heading text-base font-semibold hover:text-brand-700">{p.name}</Link>
                       <p className="mt-1 text-xs text-ink-500">{p.packSize} · {p.form}</p>
                       <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                         <div>
@@ -116,7 +116,7 @@ export default function FertilizersPage() {
                         </div>
                         <div className="flex items-center gap-1">
                           <span className="mr-2 text-xs text-ink-500">{p.stock} left</span>
-                          <Link href={`/fertilizers/${p.id}/edit`} className="icon-btn !h-8 !w-8"><Pencil className="h-4 w-4" /></Link>
+                          <Link href={`/admin/fertilizers/${p.id}/edit`} className="icon-btn !h-8 !w-8"><Pencil className="h-4 w-4" /></Link>
                           <button className="icon-btn !h-8 !w-8 hover:!bg-rose-50 hover:!text-rose-600" onClick={() => setToDelete(p)}><Trash2 className="h-4 w-4" /></button>
                         </div>
                       </div>

@@ -32,7 +32,7 @@ export default function CategoriesPage() {
             const isPots = c.slug === 'pots-planters';
             const isFert = c.slug === 'seeds-gardening' || c.slug === 'fertilizers';
             const color = palette[i % palette.length];
-            const href = isPots ? '/gamlas' : isFert ? '/fertilizers' : '/products';
+            const href = isPots ? '/admin/gamlas' : isFert ? '/admin/fertilizers' : '/admin/products';
             const Icon = isPots ? Container : isFert ? FlaskConical : Sprout;
             return (
               <Link key={c.id} href={href} className="card group relative overflow-hidden p-6 transition-shadow hover:shadow-lift">

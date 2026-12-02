@@ -153,7 +153,7 @@ export default function PlantsPage() {
                   <tr key={p.id}>
                     <td><input type="checkbox" checked={selected.includes(p.id)} onChange={() => setSelected((s) => (s.includes(p.id) ? s.filter((x) => x !== p.id) : [...s, p.id]))} aria-label={`Select ${p.name}`} /></td>
                     <td>
-                      <Link href={`/products/${p.id}/edit`} className="flex items-center gap-3">
+                      <Link href={`/admin/products/${p.id}/edit`} className="flex items-center gap-3">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.image} alt="" className="h-12 w-12 rounded-xl border border-line bg-canvas object-cover" onError={(e) => ((e.target as HTMLImageElement).src = FALLBACK)} />
                         <span>
@@ -176,7 +176,7 @@ export default function PlantsPage() {
                     <td><Badge tone={stockTone(statusOf(p))}>{statusOf(p)}</Badge></td>
                     <td>
                       <div className="flex justify-end gap-1">
-                        <Link href={`/products/${p.id}/edit`} className="icon-btn !h-8 !w-8" title="Edit"><Pencil className="h-4 w-4" /></Link>
+                        <Link href={`/admin/products/${p.id}/edit`} className="icon-btn !h-8 !w-8" title="Edit"><Pencil className="h-4 w-4" /></Link>
                         <button className="icon-btn !h-8 !w-8 hover:!bg-rose-50 hover:!text-rose-600" title="Delete" onClick={() => setToDelete([p])}><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>
@@ -189,7 +189,7 @@ export default function PlantsPage() {
           <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
             {rows.map((p) => (
               <div key={p.id} className="group overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift">
-                <Link href={`/products/${p.id}/edit`} className="relative block aspect-[4/3] overflow-hidden bg-brand-50">
+                <Link href={`/admin/products/${p.id}/edit`} className="relative block aspect-[4/3] overflow-hidden bg-brand-50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.image} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" onError={(e) => ((e.target as HTMLImageElement).src = FALLBACK)} />
                   <span className="absolute left-3 top-3"><Badge tone={stockTone(statusOf(p))}>{statusOf(p)}</Badge></span>
@@ -202,7 +202,7 @@ export default function PlantsPage() {
                     <span className="text-xs text-ink-500">{p.stock} in stock</span>
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <Link href={`/products/${p.id}/edit`} className="btn btn-secondary btn-sm flex-1"><Pencil className="h-3.5 w-3.5" />Edit</Link>
+                    <Link href={`/admin/products/${p.id}/edit`} className="btn btn-secondary btn-sm flex-1"><Pencil className="h-3.5 w-3.5" />Edit</Link>
                     <button className="btn btn-secondary btn-sm hover:!border-rose-200 hover:!text-rose-600" onClick={() => setToDelete([p])} aria-label="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                   </div>
                 </div>

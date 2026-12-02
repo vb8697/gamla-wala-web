@@ -86,7 +86,7 @@ export default function GamlasPage() {
               const st = p.status === 'draft' ? 'Draft' : computeStockStatus(p.stock);
               return (
                 <div key={p.id} className="group overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift">
-                  <Link href={`/gamlas/${p.id}/edit`} className="relative block aspect-[4/3] overflow-hidden bg-gold-50">
+                  <Link href={`/admin/gamlas/${p.id}/edit`} className="relative block aspect-[4/3] overflow-hidden bg-gold-50">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.image} alt={p.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" onError={(e) => ((e.target as HTMLImageElement).src = FALLBACK)} />
                     <span className="absolute left-3 top-3"><Badge tone={stockTone(st)}>{st}</Badge></span>
@@ -101,7 +101,7 @@ export default function GamlasPage() {
                       <span className="text-xs text-ink-500">{p.stock} in stock</span>
                     </div>
                     <div className="mt-3 flex gap-2">
-                      <Link href={`/gamlas/${p.id}/edit`} className="btn btn-secondary btn-sm flex-1"><Pencil className="h-3.5 w-3.5" />Edit</Link>
+                      <Link href={`/admin/gamlas/${p.id}/edit`} className="btn btn-secondary btn-sm flex-1"><Pencil className="h-3.5 w-3.5" />Edit</Link>
                       <button className="btn btn-secondary btn-sm hover:!border-rose-200 hover:!text-rose-600" onClick={() => setToDelete(p)} aria-label="Delete"><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   </div>
